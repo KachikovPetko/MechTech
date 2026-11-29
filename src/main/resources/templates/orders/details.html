@@ -34,6 +34,28 @@
                 </div>
             </div>
 
+            <div class="card shadow-sm mb-3 ai-box">
+                <div class="card-header d-flex justify-content-between align-items-center bg-transparent">
+                    <span><i class="bi bi-stars"></i> AI асистент за диагностика</span>
+                    <form th:if="${!order.status.final}" th:action="@{/orders/{id}/ai(id=${order.id})}" method="post" class="m-0"
+                          onsubmit="this.querySelector('button').disabled = true; this.querySelector('.spinner-border').classList.remove('d-none')">
+                        <button type="submit" class="btn btn-sm text-white" style="background:#6f42c1">
+                            <span class="spinner-border spinner-border-sm d-none"></span>
+                            <span th:text="${order.aiSuggestion} == null ? 'Генерирай предложение' : 'Генерирай наново'">Генерирай</span>
+                        </button>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <p th:if="${order.aiSuggestion}" class="mb-1" style="white-space: pre-line" th:text="${order.aiSuggestion}"></p>
+                    <small th:if="${order.aiSuggestedAt}" class="text-muted"
+                           th:text="'Генерирано на ' + ${#temporals.format(order.aiSuggestedAt, 'dd.MM.yyyy HH:mm')}"></small>
+                    <p th:unless="${order.aiSuggestion}" class="text-muted mb-0">
+                        Асистентът анализира описанието на проблема и данните за колата с езиковия модел Llama
+                        и предлага вероятни причини, нужна специализация, очакван труд и части от склада.
+                    </p>
+                </div>
+            </div>
+
             <div class="card shadow-sm mb-3">
                 <div class="card-header">Диагностика</div>
                 <div class="card-body">

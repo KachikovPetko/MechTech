@@ -72,6 +72,13 @@ public class RepairOrder extends BaseEntity {
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
+    /** Последното предложение на AI асистента (Llama) за диагностика. */
+    @Column(name = "ai_suggestion", columnDefinition = "text")
+    private String aiSuggestion;
+
+    @Column(name = "ai_suggested_at")
+    private LocalDateTime aiSuggestedAt;
+
     /** Флаг, за да не пращаме известие за просрочване повече от веднъж. */
     @Column(name = "overdue_notified", nullable = false)
     private boolean overdueNotified = false;
@@ -146,6 +153,10 @@ public class RepairOrder extends BaseEntity {
     public BigDecimal getLaborTotal() { return laborTotal; }
     public BigDecimal getPartsTotal() { return partsTotal; }
     public BigDecimal getTotalAmount() { return totalAmount; }
+    public String getAiSuggestion() { return aiSuggestion; }
+    public void setAiSuggestion(String aiSuggestion) { this.aiSuggestion = aiSuggestion; }
+    public LocalDateTime getAiSuggestedAt() { return aiSuggestedAt; }
+    public void setAiSuggestedAt(LocalDateTime aiSuggestedAt) { this.aiSuggestedAt = aiSuggestedAt; }
     public boolean isOverdueNotified() { return overdueNotified; }
     public void setOverdueNotified(boolean overdueNotified) { this.overdueNotified = overdueNotified; }
     public Long getVersion() { return version; }

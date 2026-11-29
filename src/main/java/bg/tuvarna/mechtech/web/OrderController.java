@@ -1,5 +1,7 @@
 package bg.tuvarna.mechtech.web;
 
+import bg.tuvarna.mechtech.ai.DiagnosisAssistantService;
+import bg.tuvarna.mechtech.ai.DiagnosisSuggestion;
 import bg.tuvarna.mechtech.exception.BusinessException;
 import bg.tuvarna.mechtech.model.AppUser;
 import bg.tuvarna.mechtech.model.Car;
@@ -34,15 +36,17 @@ public class OrderController {
     private final MechanicService mechanicService;
     private final CurrentUserService currentUser;
     private final InventoryService inventory;
+    private final DiagnosisAssistantService assistant;
 
     public OrderController(OrderService orderService, CarService carService,
                            MechanicService mechanicService, CurrentUserService currentUser,
-                           InventoryService inventory) {
+                           InventoryService inventory, DiagnosisAssistantService assistant) {
         this.orderService = orderService;
         this.carService = carService;
         this.mechanicService = mechanicService;
         this.currentUser = currentUser;
         this.inventory = inventory;
+        this.assistant = assistant;
     }
 
     @GetMapping
@@ -157,6 +161,19 @@ public class OrderController {
             redirect.addFlashAttribute("success", "Статусът е сменен на \"" + status.getLabel() + "\"");
         } catch (BusinessException ex) {
             redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/orders/" + id;
+    }
+
+    /** AI предложение за диагностика - записва се към поръчката. */
+    @PostMapping("/{id}/ai")
+    public String aiSuggestion(@PathVariable Long id, RedirectAttributes redirect) {
+        checkCanView(orderService.findDetails(id), currentUser.get());
+        DiagnosisSuggestion suggestion = assistant.suggestForOrder(id);
+        if (suggestion.fromLlm()) {
+            redirect.addFlashAttribute("success", "AI предложението е готово (" + suggestion.modelName() + ")");
+        } else {
+            redirect.addFlashAttribute("error", "Езиковият модел не е достъпен - показано е предложение по ключови думи");
         }
         return "redirect:/orders/" + id;
     }

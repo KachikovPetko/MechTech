@@ -39,11 +39,29 @@
                               th:errorclass="is-invalid"
                               placeholder="Какво казва клиентът - звуци, светнали лампи, кога се проявява..."></textarea>
                     <div class="invalid-feedback" th:errors="*{problemDescription}"></div>
+                    <button type="button" id="aiButton" class="btn btn-sm mt-2 text-white" style="background:#6f42c1">
+                        <i class="bi bi-stars"></i> AI предложение (Llama)
+                    </button>
+                    <span id="aiSpinner" class="spinner-border spinner-border-sm text-secondary ms-2 d-none"></span>
+                </div>
+
+                <div class="col-12 d-none" id="aiResult">
+                    <div class="ai-box rounded p-3">
+                        <div class="d-flex justify-content-between">
+                            <strong><i class="bi bi-stars"></i> Предложение на асистента</strong>
+                            <small class="text-muted" id="aiSource"></small>
+                        </div>
+                        <ul class="mb-2 mt-2" id="aiCauses"></ul>
+                        <div class="small" id="aiMeta"></div>
+                        <div class="small" id="aiParts"></div>
+                        <div class="small fst-italic text-muted" id="aiAdvice"></div>
+                        <div class="small mt-2 text-success">Специализацията и приоритетът по-долу са попълнени по предложението - можеш да ги промениш.</div>
+                    </div>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Приоритет *</label>
-                    <select th:field="*{priority}" class="form-select">
+                    <select th:field="*{priority}" id="priority" class="form-select">
                         <option th:each="p : ${priorities}" th:value="${p}"
                                 th:text="${p.label} + ' (до ' + ${p.daysToComplete} + ' дни)'"></option>
                     </select>
@@ -78,12 +96,51 @@
 </main>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
-<script>
+<script th:inline="javascript">
     // при избор на кола попълва последния известен пробег
     document.getElementById('carId').addEventListener('change', e => {
         const km = e.target.selectedOptions[0]?.dataset.mileage;
         const field = document.getElementById('mileage');
         if (km && !field.value) field.value = km;
+    });
+
+    // AI асистент - праща описанието към /api/ai/diagnose и попълва формата
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    document.getElementById('aiButton').addEventListener('click', async () => {
+        const problem = document.getElementById('problemDescription').value.trim();
+        if (!problem) { alert('Първо опиши проблема'); return; }
+        const spinner = document.getElementById('aiSpinner');
+        const button = document.getElementById('aiButton');
+        spinner.classList.remove('d-none'); button.disabled = true;
+        try {
+            const csrfHeader = document.querySelector('meta[name=_csrf_header]').content;
+            const csrfToken = document.querySelector('meta[name=_csrf]').content;
+            const res = await fetch(/*[[@{/api/ai/diagnose}]]*/ '/api/ai/diagnose', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', [csrfHeader]: csrfToken},
+                body: JSON.stringify({
+                    problemDescription: problem,
+                    carId: document.getElementById('carId').value || null,
+                    mileage: document.getElementById('mileage').value || null
+                })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const s = await res.json();
+            document.getElementById('aiCauses').innerHTML = s.causes.map(c => '<li>' + esc(c) + '</li>').join('');
+            document.getElementById('aiMeta').innerHTML = 'Очакван труд: <b>' + esc(s.estimatedHours ?? '?') + ' ч</b>';
+            document.getElementById('aiParts').innerHTML = s.parts.length
+                ? 'Части: ' + s.parts.map(p => esc(p.name) + (p.partId ? ' <span class="badge bg-light text-dark">' + esc(p.partNumber) + ', налични ' + p.inStock + '</span>' : ' <span class="badge bg-warning text-dark">няма в склада</span>')).join(', ')
+                : '';
+            document.getElementById('aiAdvice').textContent = s.advice || '';
+            document.getElementById('aiSource').textContent = (s.source === 'llm' ? s.modelName : 'резервен режим') + ', ' + s.durationMs + ' ms';
+            document.getElementById('requiredSpecialization').value = s.specialization;
+            document.getElementById('priority').value = s.priority;
+            document.getElementById('aiResult').classList.remove('d-none');
+        } catch (e) {
+            alert('AI асистентът не отговори: ' + e.message);
+        } finally {
+            spinner.classList.add('d-none'); button.disabled = false;
+        }
     });
 </script>
 </body>
