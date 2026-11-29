@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Моят профил')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 720px">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-header">
+        <h1><i class="bi bi-person-badge"></i> Моят профил</h1>
+    </div>
+
+    <div class="card shadow-sm" th:with="p=${workload.profile}">
+        <div class="card-body">
+            <h4 th:text="${p.user.fullName}">Име</h4>
+            <p class="text-muted" th:text="${p.specialization.label}">Специализация</p>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Часова ставка</dt>
+                <dd class="col-sm-7" th:text="${#numbers.formatDecimal(p.hourlyRate, 1, 2)} + ' лв/ч'"></dd>
+                <dt class="col-sm-5">Активни поръчки</dt>
+                <dd class="col-sm-7" th:text="${workload.activeOrders} + ' от максимум ' + ${p.maxActiveOrders}"></dd>
+                <dt class="col-sm-5">Натоварване</dt>
+                <dd class="col-sm-7">
+                    <div class="progress" style="height: 10px">
+                        <div class="progress-bar" th:style="'width:' + ${workload.loadPercent()} + '%'"></div>
+                    </div>
+                </dd>
+            </dl>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <span>
+                Статус:
+                <span th:if="${p.available}" class="badge bg-success">На линия</span>
+                <span th:unless="${p.available}" class="badge bg-secondary">Отсъства</span>
+            </span>
+            <form th:action="@{/mechanics/me/availability}" method="post" class="m-0">
+                <input type="hidden" name="available" th:value="${!p.available}">
+                <button class="btn btn-sm btn-outline-primary" type="submit"
+                        th:text="${p.available} ? 'Отбележи отсъствие' : 'Връщам се на линия'">Смени</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

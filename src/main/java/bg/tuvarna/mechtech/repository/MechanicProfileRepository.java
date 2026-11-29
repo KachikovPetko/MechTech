@@ -12,7 +12,11 @@ public interface MechanicProfileRepository extends JpaRepository<MechanicProfile
 
     Optional<MechanicProfile> findByUserId(Long userId);
 
+    @Query("select m from MechanicProfile m join fetch m.user u where u.username = :username")
     Optional<MechanicProfile> findByUserUsername(String username);
+
+    @Query("select m from MechanicProfile m join fetch m.user where m.id = :id")
+    Optional<MechanicProfile> findWithUserById(Long id);
 
     @Query("select m from MechanicProfile m join fetch m.user u where u.enabled = true order by u.fullName")
     List<MechanicProfile> findAllActive();

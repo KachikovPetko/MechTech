@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Профил на механик')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 640px">
+    <div class="page-header">
+        <h1><i class="bi bi-pencil"></i> <span th:text="${profile.user.fullName}">Механик</span></h1>
+    </div>
+
+    <form th:action="@{/mechanics/{id}(id=${profile.id})}" th:object="${profileForm}" method="post" class="card shadow-sm">
+        <div class="card-body row g-3">
+            <div class="col-12">
+                <label class="form-label">Специализация</label>
+                <select th:field="*{specialization}" class="form-select" th:errorclass="is-invalid">
+                    <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}"></option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{specialization}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Часова ставка (лв)</label>
+                <input type="number" step="0.01" min="0" th:field="*{hourlyRate}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{hourlyRate}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Макс. едновременни поръчки</label>
+                <input type="number" min="1" max="20" th:field="*{maxActiveOrders}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{maxActiveOrders}"></div>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" th:field="*{available}" id="available">
+                    <label class="form-check-label" for="available">На линия (може да получава поръчки)</label>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a th:href="@{/mechanics}" class="btn btn-outline-secondary">Отказ</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Запази</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

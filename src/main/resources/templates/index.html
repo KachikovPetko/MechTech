@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Табло')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-header">
+        <h1>Здравей, <span th:text="${currentUser.fullName}">потребител</span>!</h1>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/users}" class="card text-decoration-none h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people"></i> Служители</h5>
+                    <p class="card-text text-muted">Създаване на рецепционисти и механици, активиране и смяна на пароли.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <a th:href="@{/mechanics}" class="card text-decoration-none h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-person-gear"></i> Механици</h5>
+                    <p class="card-text text-muted">Специализации, часови ставки и текуща натовареност.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4" sec:authorize="hasRole('MECHANIC')">
+            <a th:href="@{/mechanics/me}" class="card text-decoration-none h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-person-badge"></i> Моят профил</h5>
+                    <p class="card-text text-muted">Специализация, натоварване и наличност.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

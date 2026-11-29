@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Грешка')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-5">
+    <div class="alert alert-warning shadow-sm">
+        <h4 class="alert-heading"><i class="bi bi-exclamation-octagon"></i> <span th:text="${title}">Грешка</span></h4>
+        <p class="mb-0" th:text="${message}">Нещо се обърка.</p>
+    </div>
+    <a href="javascript:history.back()" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+    <a th:href="@{/}" class="btn btn-outline-secondary">Към таблото</a>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

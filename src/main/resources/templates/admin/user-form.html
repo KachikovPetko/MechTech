@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Нов служител')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 760px">
+    <div class="page-header">
+        <h1><i class="bi bi-person-plus"></i> Нов служител</h1>
+    </div>
+
+    <form th:action="@{/admin/users}" th:object="${userForm}" method="post" class="card shadow-sm">
+        <div class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Роля *</label>
+                    <select th:field="*{role}" id="role" class="form-select" th:errorclass="is-invalid">
+                        <option value="">-- избери --</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{role}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Име и фамилия *</label>
+                    <input th:field="*{fullName}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Потребителско име *</label>
+                    <input th:field="*{username}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{username}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Парола *</label>
+                    <input type="password" th:field="*{password}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Имейл</label>
+                    <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Телефон</label>
+                    <input th:field="*{phone}" class="form-control">
+                </div>
+            </div>
+
+            <fieldset id="mechanicFields" class="border rounded p-3 mt-4">
+                <legend class="float-none w-auto px-2 fs-6 text-muted">Профил на механик</legend>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Специализация</label>
+                        <select th:field="*{specialization}" class="form-select">
+                            <option value="">-- избери --</option>
+                            <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ставка (лв/ч)</label>
+                        <input type="number" step="0.01" min="0" th:field="*{hourlyRate}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{hourlyRate}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Макс. поръчки</label>
+                        <input type="number" min="1" max="20" th:field="*{maxActiveOrders}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{maxActiveOrders}"></div>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a th:href="@{/admin/users}" class="btn btn-outline-secondary">Отказ</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Създай</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // показва полетата за механик само когато е избрана роля Механик
+    const role = document.getElementById('role');
+    const mech = document.getElementById('mechanicFields');
+    const sync = () => mech.style.display = role.value === 'MECHANIC' ? '' : 'none';
+    role.addEventListener('change', sync);
+    sync();
+</script>
+</body>
+</html>
