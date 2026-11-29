@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${car} == null ? 'Нов автомобил' : 'Редакция на автомобил')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 760px">
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-car-front"></i>
+            <span th:text="${car} == null ? 'Нов автомобил' : 'Редакция на ' + ${car.licensePlate}">Нов автомобил</span>
+        </h1>
+    </div>
+    <p class="text-muted">Собственик: <strong th:text="${customer.fullName}">Клиент</strong></p>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form th:action="${car} == null ? @{/customers/{id}/cars(id=${customer.id})} : @{/cars/{id}(id=${car.id})}"
+          th:object="${carForm}" method="post" class="card shadow-sm">
+        <div class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Рег. номер *</label>
+                    <input th:field="*{licensePlate}" class="form-control text-uppercase" th:errorclass="is-invalid"
+                           placeholder="В 1234 АВ" autofocus>
+                    <div class="invalid-feedback" th:errors="*{licensePlate}"></div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">VIN</label>
+                    <input th:field="*{vin}" class="form-control text-uppercase" th:errorclass="is-invalid" maxlength="17">
+                    <div class="invalid-feedback" th:errors="*{vin}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Марка *</label>
+                    <input th:field="*{make}" class="form-control" th:errorclass="is-invalid" placeholder="Volkswagen">
+                    <div class="invalid-feedback" th:errors="*{make}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Модел *</label>
+                    <input th:field="*{model}" class="form-control" th:errorclass="is-invalid" placeholder="Golf">
+                    <div class="invalid-feedback" th:errors="*{model}"></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Година</label>
+                    <input type="number" th:field="*{productionYear}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{productionYear}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Двигател</label>
+                    <input th:field="*{engineType}" class="form-control" placeholder="1.9 TDI, бензин, хибрид...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Пробег (км)</label>
+                    <input type="number" min="0" th:field="*{currentMileage}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{currentMileage}"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a th:href="${car} == null ? @{/customers/{id}(id=${customer.id})} : @{/cars/{id}(id=${car.id})}"
+               class="btn btn-outline-secondary">Отказ</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Запази</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${car.licensePlate})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-car-front"></i>
+            <span th:text="${car.licensePlate}">В1234АВ</span>
+            <small class="text-muted fs-5" th:text="${car.make} + ' ' + ${car.model}"></small>
+        </h1>
+        <div class="d-flex gap-2" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <a th:href="@{/cars/{id}/edit(id=${car.id})}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil"></i> Редактирай
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header">Данни</div>
+                <div class="card-body">
+                    <dl class="row mb-0 small">
+                        <dt class="col-5">VIN</dt>
+                        <dd class="col-7"><code th:text="${car.vin} ?: '-'"></code></dd>
+                        <dt class="col-5">Година</dt>
+                        <dd class="col-7" th:text="${car.productionYear} ?: '-'"></dd>
+                        <dt class="col-5">Двигател</dt>
+                        <dd class="col-7" th:text="${car.engineType} ?: '-'"></dd>
+                        <dt class="col-5">Пробег</dt>
+                        <dd class="col-7" th:text="${car.currentMileage != null} ? ${#numbers.formatInteger(car.currentMileage, 1, 'WHITESPACE')} + ' км' : '-'"></dd>
+                        <dt class="col-5">Собственик</dt>
+                        <dd class="col-7">
+                            <span th:text="${car.owner.fullName}"></span><br>
+                            <span class="text-muted" th:text="${car.owner.phone}"></span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header">История на ремонтите</div>
+                <div class="card-body text-muted">
+                    Още няма ремонтни поръчки за този автомобил.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
