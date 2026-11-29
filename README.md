@@ -33,6 +33,12 @@ docker compose up -d
 
 Интеграционните тестове вдигат собствена PostgreSQL база през Testcontainers, затова Docker трябва да е пуснат.
 
+| Вид | Къде | Какво проверява |
+|---|---|---|
+| Unit (JUnit 5 + Mockito) | `service`, `ai`, `model` | разпределяне по специализация/натоварване, права за статусите, сметката, склад, AI парсване и резервен режим |
+| Интеграционни (Testcontainers) | `integration` | целия процес поръчка → работа → приключване → известия → справки, просрочени поръчки, оптимистично заключване |
+| Функционални (MockMvc) | `functional` | вход, достъп по роли, формите, CSRF, REST API с Basic auth, грешки като JSON, Swagger |
+
 ## REST API и документация
 
 - Swagger UI: http://localhost:8080/swagger-ui.html

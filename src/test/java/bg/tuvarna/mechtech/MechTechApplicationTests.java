@@ -1,15 +1,25 @@
 package bg.tuvarna.mechtech;
 
+import bg.tuvarna.mechtech.repository.AppUserRepository;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
+import org.springframework.beans.factory.annotation.Autowired;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
-class MechTechApplicationTests {
+import static org.assertj.core.api.Assertions.assertThat;
 
-	@Test
-	void contextLoads() {
-	}
+/** Приложението стартира, миграциите минават и схемата съвпада с JPA модела (ddl-auto=validate). */
+class MechTechApplicationTests extends AbstractIntegrationTest {
 
+    @Autowired
+    AppUserRepository users;
+
+    @Test
+    void contextLoadsAndAdminIsCreated() {
+        assertThat(users.findByUsername("admin")).isPresent();
+    }
+
+    @Test
+    void allMigrationsAreApplied() {
+        Integer count = jdbc.queryForObject("select count(*) from flyway_schema_history where success", Integer.class);
+        assertThat(count).isGreaterThanOrEqualTo(2);
+    }
 }
