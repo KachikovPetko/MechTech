@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Справка - части')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="page-header"><h1><i class="bi bi-graph-up"></i> Справки</h1></div>
+    <ul th:replace="~{reports/fragments :: tabs('parts')}"></ul>
+
+    <form method="get" class="card card-body shadow-sm mb-3">
+        <div class="row g-2 align-items-end">
+            <th:block th:replace="~{reports/fragments :: period}"></th:block>
+            <div class="col-auto"><button class="btn btn-sm btn-primary" type="submit">Покажи</button></div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header">Наличности и движение за периода</div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>Кат. номер</th><th>Наименование</th><th class="text-end">Доставени</th>
+                    <th class="text-end">Изписани</th><th class="text-end">Наличност</th><th class="text-end">Минимум</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${stock}" th:classappend="${r.lowStock()} ? 'table-warning'">
+                    <td><code th:text="${r.partNumber}"></code></td>
+                    <td th:text="${r.name}"></td>
+                    <td class="text-end text-success" th:text="'+' + ${r.received}"></td>
+                    <td class="text-end text-danger" th:text="'-' + ${r.consumed}"></td>
+                    <td class="text-end fw-bold" th:text="${r.inStock}"></td>
+                    <td class="text-end text-muted" th:text="${r.minQuantity}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(stock)}"><td colspan="6" class="text-center text-muted py-3">Няма части</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">Най-много изразходвани</div>
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Част</th><th class="text-end">Бр.</th><th class="text-end">Продажби</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${consumption}">
+                        <td th:text="${c.name}"></td>
+                        <td class="text-end" th:text="${c.quantity}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(c.revenue, 1, 2)} + ' лв'"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(consumption)}"><td colspan="3" class="text-muted text-center">Няма разход</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">Доставки</div>
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Част</th><th class="text-end">Бр.</th><th class="text-end">Стойност</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${received}">
+                        <td th:text="${r.name}"></td>
+                        <td class="text-end" th:text="${r.quantity}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(r.cost, 1, 2)} + ' лв'"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(received)}"><td colspan="3" class="text-muted text-center">Няма доставки</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

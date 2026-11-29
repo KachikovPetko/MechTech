@@ -10,32 +10,99 @@
 
     <div class="page-header">
         <h1>Здравей, <span th:text="${currentUser.fullName}">потребител</span>!</h1>
+        <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Нова поръчка</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-2">
+            <a th:href="@{/orders(status='NEW')}" class="card stat-card shadow-sm text-decoration-none text-reset h-100">
+                <div class="card-body"><div class="text-muted small">Неразпределени</div>
+                    <div class="stat-value" th:text="${newOrders}">0</div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-2">
+            <a th:href="@{/orders(status='IN_PROGRESS')}" class="card stat-card shadow-sm text-decoration-none text-reset h-100">
+                <div class="card-body"><div class="text-muted small">В работа</div>
+                    <div class="stat-value text-primary" th:text="${inProgress}">0</div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-2">
+            <a th:href="@{/orders(status='WAITING_PARTS')}" class="card stat-card shadow-sm text-decoration-none text-reset h-100">
+                <div class="card-body"><div class="text-muted small">Чакат части</div>
+                    <div class="stat-value text-warning" th:text="${waitingParts}">0</div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-2">
+            <a th:href="@{/orders(status='COMPLETED')}" class="card stat-card shadow-sm text-decoration-none text-reset h-100 border-success">
+                <div class="card-body"><div class="text-muted small">Готови за получаване</div>
+                    <div class="stat-value text-success" th:text="${readyForPickup}">0</div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-2">
+            <div class="card stat-card shadow-sm h-100" th:classappend="${overdue > 0} ? 'border-danger'">
+                <div class="card-body"><div class="text-muted small">Просрочени</div>
+                    <div class="stat-value" th:classappend="${overdue > 0} ? 'text-danger'" th:text="${overdue}">0</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-2">
+            <a th:href="@{/parts(lowOnly=true)}" class="card stat-card shadow-sm text-decoration-none text-reset h-100"
+               th:classappend="${lowStock > 0} ? 'border-danger'">
+                <div class="card-body"><div class="text-muted small">Части с ниска наличност</div>
+                    <div class="stat-value" th:classappend="${lowStock > 0} ? 'text-danger'" th:text="${lowStock}">0</div></div>
+            </a>
+        </div>
     </div>
 
     <div class="row g-3">
-        <div class="col-md-4" sec:authorize="hasRole('ADMIN')">
-            <a th:href="@{/admin/users}" class="card text-decoration-none h-100 shadow-sm">
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-people"></i> Служители</h5>
-                    <p class="card-text text-muted">Създаване на рецепционисти и механици, активиране и смяна на пароли.</p>
+                    <h5 class="card-title"><i class="bi bi-cash-coin"></i> Приходи за последните 30 дни</h5>
+                    <div class="display-6 fw-bold text-success" th:text="${#numbers.formatDecimal(revenue30.total, 1, 2)} + ' лв'"></div>
+                    <div class="text-muted small">
+                        от <span th:text="${revenue30.orders}"></span> приключени поръчки
+                        (труд <span th:text="${#numbers.formatDecimal(revenue30.labor, 1, 2)}"></span> лв,
+                        части <span th:text="${#numbers.formatDecimal(revenue30.parts, 1, 2)}"></span> лв)
+                    </div>
+                    <a th:href="@{/reports/revenue}" class="btn btn-sm btn-outline-primary mt-3">Към справката</a>
                 </div>
-            </a>
+            </div>
         </div>
-        <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
-            <a th:href="@{/mechanics}" class="card text-decoration-none h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-person-gear"></i> Механици</h5>
-                    <p class="card-text text-muted">Специализации, часови ставки и текуща натовареност.</p>
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <a th:href="@{/customers/new}" class="card text-decoration-none h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-person-plus"></i> Нов клиент</h5>
+                            <p class="card-text text-muted">Регистрирай клиент и автомобила му.</p>
+                        </div>
+                    </a>
                 </div>
-            </a>
-        </div>
-        <div class="col-md-4" sec:authorize="hasRole('MECHANIC')">
-            <a th:href="@{/mechanics/me}" class="card text-decoration-none h-100 shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-person-badge"></i> Моят профил</h5>
-                    <p class="card-text text-muted">Специализация, натоварване и наличност.</p>
+                <div class="col-md-6">
+                    <a th:href="@{/parts/deliveries/new}" class="card text-decoration-none h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-box-arrow-in-down"></i> Приеми доставка</h5>
+                            <p class="card-text text-muted">Заприходи части от доставчик.</p>
+                        </div>
+                    </a>
                 </div>
-            </a>
+                <div class="col-md-6">
+                    <a th:href="@{/reports}" class="card text-decoration-none h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-graph-up"></i> Справки</h5>
+                            <p class="card-text text-muted">Поръчки, история на кола, части, приходи и натовареност.</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6" sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin/users}" class="card text-decoration-none h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-people"></i> Служители</h5>
+                            <p class="card-text text-muted">Рецепционисти и механици.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </main>

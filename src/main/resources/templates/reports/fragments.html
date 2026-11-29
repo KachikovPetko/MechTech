@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- табове между справките -->
+<ul th:fragment="tabs(active)" class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'orders'} ? 'active'" th:href="@{/reports/orders}">
+        <i class="bi bi-clipboard-data"></i> Поръчки</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'car'} ? 'active'" th:href="@{/reports/car-history}">
+        <i class="bi bi-car-front"></i> История на автомобил</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'parts'} ? 'active'" th:href="@{/reports/parts}">
+        <i class="bi bi-box-seam"></i> Части</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'revenue'} ? 'active'" th:href="@{/reports/revenue}">
+        <i class="bi bi-cash-coin"></i> Приходи и механици</a></li>
+</ul>
+
+<!-- избор на период -->
+<th:block th:fragment="period">
+    <div class="col-auto">
+        <label class="form-label small mb-0">От</label>
+        <input type="date" name="from" th:value="${period.from}" class="form-control form-control-sm">
+    </div>
+    <div class="col-auto">
+        <label class="form-label small mb-0">До</label>
+        <input type="date" name="to" th:value="${period.to}" class="form-control form-control-sm">
+    </div>
+</th:block>
+
+</body>
+</html>

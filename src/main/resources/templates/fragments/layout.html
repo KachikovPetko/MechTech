@@ -40,6 +40,9 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/parts}">Склад</a>
                 </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+                    <a class="nav-link" th:href="@{/reports}">Справки</a>
+                </li>
                 <li class="nav-item" sec:authorize="hasRole('MECHANIC')">
                     <a class="nav-link" th:href="@{/mechanics/me}">Моят профил</a>
                 </li>

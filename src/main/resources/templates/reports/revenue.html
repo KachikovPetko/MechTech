@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Справка - приходи')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="page-header"><h1><i class="bi bi-graph-up"></i> Справки</h1></div>
+    <ul th:replace="~{reports/fragments :: tabs('revenue')}"></ul>
+
+    <form method="get" class="card card-body shadow-sm mb-3">
+        <div class="row g-2 align-items-end">
+            <th:block th:replace="~{reports/fragments :: period}"></th:block>
+            <div class="col-auto"><button class="btn btn-sm btn-primary" type="submit">Покажи</button></div>
+            <div class="col-auto small text-muted">Броят се поръчките, приключени в периода</div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Приключени поръчки</div>
+                <div class="stat-value" th:text="${summary.orders}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Приходи от труд</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(summary.labor, 1, 2)}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Приходи от части</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(summary.parts, 1, 2)}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-success"><div class="card-body">
+                <div class="text-muted small">Общо (ср. <span th:text="${#numbers.formatDecimal(summary.averagePerOrder(), 1, 2)}"></span> на поръчка)</div>
+                <div class="stat-value text-success" th:text="${#numbers.formatDecimal(summary.total, 1, 2)}">0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header">Приходи по дни (лв)</div>
+        <div class="card-body">
+            <canvas id="revenueChart" height="90"></canvas>
+            <p th:if="${#lists.isEmpty(daily)}" class="text-muted text-center mb-0">Няма приключени поръчки в периода</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">Натовареност на механиците</div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>Механик</th><th>Специализация</th><th class="text-end">Приключени</th><th class="text-end">Отработени часове</th>
+                    <th class="text-end">Приход от труд</th><th style="width: 220px">Текущо натоварване</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${mechanics}">
+                    <td th:text="${m.name}"></td>
+                    <td th:text="${m.specialization.label}"></td>
+                    <td class="text-end" th:text="${m.completedOrders}"></td>
+                    <td class="text-end" th:text="${m.hours}"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(m.laborRevenue, 1, 2)} + ' лв'"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height: 8px">
+                                <div class="progress-bar" th:style="'width:' + ${m.loadPercent()} + '%'"
+                                     th:classappend="${m.loadPercent() >= 100} ? 'bg-danger' : (${m.loadPercent() >= 70} ? 'bg-warning' : 'bg-success')"></div>
+                            </div>
+                            <small th:text="${m.activeOrders} + '/' + ${m.maxActiveOrders}"></small>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(mechanics)}"><td colspan="6" class="text-center text-muted py-3">Няма механици</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const labels = /*[[${chartLabels}]]*/ [];
+    const labor = /*[[${chartLabor}]]*/ [];
+    const parts = /*[[${chartParts}]]*/ [];
+    if (labels.length && window.Chart) {
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {label: 'Труд', data: labor, backgroundColor: '#0d6efd'},
+                    {label: 'Части', data: parts, backgroundColor: '#fd7e14'}
+                ]
+            },
+            options: {responsive: true, scales: {x: {stacked: true}, y: {stacked: true, beginAtZero: true}}}
+        });
+    }
+</script>
+</body>
+</html>
