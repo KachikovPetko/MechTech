@@ -33,6 +33,34 @@ docker compose up -d
 
 Интеграционните тестове вдигат собствена PostgreSQL база през Testcontainers, затова Docker трябва да е пуснат.
 
+## REST API и документация
+
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+
+API-то е под `/api/**` и приема HTTP Basic (потребител и парола от системата) или сесията от браузъра.
+Правата са същите като в интерфейса - например механик не може да вижда всички поръчки.
+Грешките се връщат като JSON (Problem Details).
+
+| Метод | Адрес | Описание |
+|---|---|---|
+| GET | `/api/orders?status=&mechanicId=&carId=&from=&to=` | търсене на поръчки |
+| GET | `/api/orders/{id}` | поръчка с диагностика, труд и части |
+| POST | `/api/orders` | нова поръчка (с автоматично разпределяне) |
+| POST | `/api/orders/{id}/status` | смяна на статус |
+| POST | `/api/orders/{id}/assign`, `/auto-assign` | разпределяне към механик |
+| GET | `/api/cars`, `/api/cars/{id}/history`, `/api/customers` | автомобили, история, клиенти |
+| GET | `/api/parts?lowOnly=true`, `/api/mechanics` | склад и натовареност |
+| GET | `/api/reports/orders-by-status`, `/revenue`, `/revenue/daily`, `/parts`, `/mechanics` | справки по период |
+| GET | `/api/notifications` | известия |
+| POST | `/api/ai/diagnose` | AI предложение за диагностика |
+
+Пример:
+
+```powershell
+curl.exe -u admin:admin123 "http://localhost:8080/api/reports/revenue?from=2026-11-01&to=2026-11-30"
+```
+
 ## AI асистент за диагностика (Llama)
 
 Рецепционистът/механикът описва проблема, а асистентът предлага вероятни причини,

@@ -41,3 +41,10 @@ app:
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:llama3.1:8b}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:60}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  paths-to-match: /api/**
