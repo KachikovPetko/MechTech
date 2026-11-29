@@ -1,0 +1,983 @@
+# Документация на курсов проект
+
+<div align="center">
+
+**ТЕХНИЧЕСКИ УНИВЕРСИТЕТ – ВАРНА**
+
+Факултет по изчислителна техника и автоматизация
+
+Катедра „Софтуерни и интернет технологии“
+
+Специалност: [специалност]
+
+---
+
+## Курсов проект
+
+# Информационна система „Автосервиз“ (MechTech)
+
+---
+
+| Студент | Факултетен номер |
+|---|---|
+| [Име Фамилия] | [ф.н.] |
+| [Име Фамилия] | [ф.н.] |
+
+Варна, 2026
+
+</div>
+
+> Попълни имената, специалността и факултетните номера. Провери и името на факултета и катедрата.
+
+---
+
+## Съдържание
+
+1. [Задание](#1-задание)
+2. [Анализ на проблема](#2-анализ-на-проблема)
+3. [Проектиране на системата](#3-проектиране-на-системата)
+4. [Реализация на системата](#4-реализация-на-системата)
+5. [Функционалност с изкуствен интелект](#5-функционалност-с-изкуствен-интелект)
+6. [Тестови резултати](#6-тестови-резултати)
+7. [Стартиране и внедряване](#7-стартиране-и-внедряване)
+8. [План и история на разработката](#8-план-и-история-на-разработката)
+
+---
+
+## 1. Задание
+
+**XI. Автосервиз**
+
+Да се разработи информационна система – Автосервиз. Програмата съхранява и обработва данни за автомобили,
+ремонтни поръчки и резервни части. Системата позволява множествен достъп.
+
+Системата поддържа потребители администратор, приемчик и механик с различни роли за достъп до
+функционалностите в системата.
+
+Операции за работа с потребители:
+
+- Създаване на приемчици и механици от администратор;
+- Регистриране на клиенти и техните автомобили от приемчик;
+- Поддържане на профили на механиците със специализация и заетост.
+
+Системата поддържа операции за работа с ремонтни поръчки:
+
+- Създаване на поръчка (автомобил, пробег, описание на проблема, приоритет);
+- Разпределяне на поръчките към механици според специализацията и заетостта;
+- Въвеждане на диагностика, извършен труд и вложени резервни части;
+- Приемане на части от доставчик и изписване към ремонтна поръчка;
+- Промяна на статуса на поръчката и изчисляване на дължимата сума за труд и части.
+
+Системата поддържа справки по произволен период за:
+
+- Ремонтни поръчки по статус, автомобил и механик;
+- История на ремонтите за избран автомобил;
+- Наличности и разход на резервни части;
+- Приходи от услуги и натовареност на механиците.
+
+Системата поддържа известия за събития:
+
+- Приключен ремонт и готов автомобил за получаване;
+- Недостатъчна наличност на необходима резервна част;
+- Просрочена ремонтна поръчка.
+
+Общи изисквания: Spring приложение, релационна база данни, слой за достъп до данните с JPA (Hibernate),
+графичен интерфейс, модул за регистриране на събития с Log4j, API документация, JUnit, функционални и
+интеграционни тестове, контрол на версиите с git и поне една функционалност с изкуствен интелект,
+достъпна през потребителския интерфейс.
+
+> В системата ролята „приемчик“ е наречена **Рецепционист**.
+
+---
+
+## 2. Анализ на проблема
+
+### 2.1 Функционални изисквания
+
+Изискванията са извлечени от заданието и допълнени след анализ на работата в автосервиз.
+
+| № | Изискване | Роля | Реализация |
+|---|---|---|---|
+| Ф1 | Вход в системата с потребителско име и парола | всички | форма за вход, Spring Security, BCrypt |
+| Ф2 | Създаване на рецепционисти и механици; деактивиране; смяна на парола | админ | `/admin/users` |
+| Ф3 | Профил на механик: специализация, часова ставка, капацитет (макс. поръчки), наличност | админ, механик | `/mechanics`, `/mechanics/me` |
+| Ф4 | Регистриране и търсене на клиенти | рецепционист | `/customers` |
+| Ф5 | Регистриране на автомобили към клиент (рег. номер, VIN, марка, модел, година, двигател, пробег) | рецепционист | `/customers/{id}/cars/new` |
+| Ф6 | Създаване на поръчка: автомобил, пробег, описание, приоритет, нужна специализация, срок | рецепционист | `/orders/new` |
+| Ф7 | Автоматично разпределяне по специализация и заетост; ръчно разпределяне | рецепционист | `AssignmentStrategy` |
+| Ф8 | Въвеждане на диагностика, извършен труд (часове × ставка) и вложени части | механик | страница на поръчката |
+| Ф9 | Склад: части, доставчици, приемане на доставки, изписване към поръчка, връщане | рецепционист, механик | `/parts`, `/suppliers` |
+| Ф10 | Статуси на поръчката с правила кой какво може да сменя | всички | `OrderStatusPolicy` |
+| Ф11 | Автоматично изчисляване на дължимата сума (труд + части) | система | `RepairOrder.recalculateTotals()` |
+| Ф12 | Справки по период: поръчки по статус/кола/механик, история на кола, наличности и разход на части, приходи и натовареност | админ, рецепционист | `/reports/*` |
+| Ф13 | Известия: готов автомобил, недостатъчна наличност, просрочена поръчка (+ нова поръчка за механика) | всички | камбанка в менюто |
+| Ф14 | AI асистент за диагностика | рецепционист, механик | бутон „AI предложение“ |
+| Ф15 | REST API за външни клиенти с документация | всички | `/api/**`, Swagger UI |
+| Ф16 | Регистриране на всички важни събития в отделен лог | система | Log4j2, `logs/events.log` |
+
+**Нефункционални изисквания**
+
+- **Множествен достъп** - уеб приложение, много потребители едновременно; оптимистично заключване (`@Version`) на поръчките и частите, за да не се презаписват промени.
+- **Сигурност** - роли, CSRF защита на формите, пароли с BCrypt, пароли и ключове само в променливи на средата.
+- **Надеждност** - при недостъпен AI модел системата продължава в резервен режим.
+- **Преносимост** - Docker образ; може да се качи онлайн безплатно (Render + Neon + Groq).
+
+### 2.2 Избор на технологии
+
+| Област | Избор | Защо | Разгледани алтернативи |
+|---|---|---|---|
+| Език | Java 21 (LTS) | изискване на курса, records, switch изрази | Java 17 |
+| Рамка | Spring Boot 4.1 | изискване; DI, автоконфигурация, вграден Tomcat | - |
+| Уеб/GUI | Spring MVC + Thymeleaf + Bootstrap 5 | сървърно рендиране, един проект, без отделен frontend | React + REST |
+| Сигурност | Spring Security 7 | роли, форма за вход, HTTP Basic за API, CSRF | собствена реализация |
+| База данни | PostgreSQL 17 | безплатна, надеждна, има безплатен хостинг (Neon) | MySQL, MS SQL, Oracle |
+| ORM | Spring Data JPA + Hibernate 7 | изискване (JPA/Hibernate), репозитории, Specifications | JDBC/DAO ръчно |
+| Миграции | Flyway | версионирана схема, едно и също на всички машини | `ddl-auto=update` |
+| Логове | Log4j2 | изискване (Log4j), отделен логър за събития | Logback |
+| API документация | springdoc-openapi (OpenAPI 3 + Swagger UI) | генерира се от кода | ръчна документация |
+| AI | Llama 3.1 (Ollama локално / Groq онлайн) | безплатен модел, OpenAI-съвместимо API | платени API |
+| Тестове | JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers | unit, функционални и интеграционни срещу истинска PostgreSQL | H2 в паметта |
+| Билд | Maven Wrapper | не изисква инсталиран Maven | Gradle |
+| Внедряване | Docker, Render, Neon | безплатно, автоматичен deploy от GitHub | VPS |
+
+### 2.3 Структура на проекта (архитектурен модел)
+
+Избран е **слоест (layered) архитектурен модел** с **MVC** за уеб частта. Всеки слой зависи само от слоя под него,
+а зависимостите се подават чрез **Dependency Injection** (конструктори).
+
+```mermaid
+flowchart TB
+    subgraph Клиенти
+        B[Браузър<br/>Thymeleaf страници]
+        E[Външен клиент / Swagger UI<br/>REST + JSON]
+    end
+    subgraph Презентационен слой
+        C1[web - MVC контролери]
+        C2[api - REST контролери + DTO]
+        SEC[security - Spring Security]
+    end
+    subgraph Бизнес слой
+        S[service - бизнес логика]
+        AS[assignment - стратегия за разпределяне]
+        AI[ai - AI асистент]
+        EV[event + слушатели - известия]
+        R[report - справки]
+        LOG[EventLogService - Log4j2]
+    end
+    subgraph Слой за данни
+        REP[repository - Spring Data JPA]
+        M[model - JPA обекти]
+    end
+    DB[(PostgreSQL<br/>Flyway миграции)]
+    LLM[[Llama 3.1<br/>Ollama / Groq]]
+
+    B --> SEC --> C1
+    E --> SEC --> C2
+    C1 --> S
+    C2 --> S
+    S --> AS
+    S --> EV
+    S --> LOG
+    C1 --> AI
+    C2 --> AI
+    AI --> LLM
+    C1 --> R
+    C2 --> R
+    S --> REP
+    R --> REP
+    AI --> REP
+    REP --> M
+    REP --> DB
+```
+
+Структура на пакетите (`bg.tuvarna.mechtech`):
+
+```
+model/            JPA обекти и изброими типове (enums)
+repository/       Spring Data репозитории, динамични заявки (Specifications)
+service/          бизнес логика: потребители, клиенти, коли, поръчки, склад, известия
+  assignment/     стратегия за разпределяне на поръчки
+  event/          събития (статус сменен, поръчка разпределена, ниска наличност...)
+  report/         справки по период
+  dto/            помощни обекти (филтри, натовареност)
+ai/               AI асистент - клиент към модела, източници на предложения
+security/         конфигурация на сигурността, текущ потребител
+web/              MVC контролери + форми (web/form)
+api/              REST контролери + DTO (api/dto)
+config/           начални данни, часовник, планирани задачи, OpenAPI
+exception/        бизнес грешки
+resources/
+  db/migration/   Flyway SQL миграции (V1, V2, V3)
+  templates/      Thymeleaf страници
+  log4j2-spring.xml
+```
+
+### 2.4 Дефиниция на модулите
+
+| Модул | Отговорност | Основни класове |
+|---|---|---|
+| Потребители и сигурност | вход, роли, служители, профили на механици | `SecurityConfig`, `UserService`, `MechanicService`, `AppUserDetailsService` |
+| Клиенти и автомобили | регистрация, търсене, история | `CustomerService`, `CarService` |
+| Ремонтни поръчки | създаване, разпределяне, статуси | `OrderService`, `OrderStatusPolicy`, `SpecializationWorkloadStrategy` |
+| Работа по поръчка | диагностика, труд, части, сметка | `OrderWorkService` |
+| Склад | части, доставчици, доставки, наличности | `InventoryService` |
+| Известия | създаване по събития, просрочени поръчки | `NotificationEventListener`, `OverdueOrderChecker`, `NotificationService` |
+| Справки | заявки по период, табло | `ReportService` |
+| AI асистент | предложение за диагностика с Llama | `DiagnosisAssistantService`, `LlmDiagnosisProvider`, `KeywordDiagnosisProvider` |
+| REST API | JSON достъп до функционалностите | `OrderApiController`, `CatalogApiController`, `ReportApiController` |
+| Регистриране на събития | одит на действията | `EventLogService`, `AuthenticationEventsListener` |
+
+---
+
+## 3. Проектиране на системата
+
+### 3.1 Проектиране на модулите
+
+**База данни.** Нормализирана релационна схема (3НФ) с 11 таблици. Паричните суми са `NUMERIC(10,2)`,
+ограниченията се пазят и в базата (`CHECK`, `UNIQUE`, външни ключове), не само в кода. Изписаната част пази цената
+към момента на изписване, за да не се променя сметката при смяна на цената.
+
+**Бизнес логика.** Всяка операция е в `@Transactional` метод на услуга. Правилата (кой може да сменя статус,
+капацитет на механик, наличност в склада, пробег не по-малък от предишния) са в услугите, а не в контролерите.
+Страничните ефекти (известия) не са вградени в логиката, а се случват чрез събития.
+
+**Графичен интерфейс.** Thymeleaf шаблони с общ layout (меню според ролята, камбанка с известия, flash съобщения).
+Bootstrap 5 за адаптивен дизайн, Chart.js за графиката с приходи.
+
+### 3.2 UML диаграми
+
+#### Use Case диаграма
+
+```mermaid
+flowchart LR
+    A((Администратор))
+    R((Рецепционист))
+    M((Механик))
+    T((Таймер))
+
+    subgraph Система „Автосервиз“
+        UC1([Вход в системата])
+        UC2([Управление на служители])
+        UC3([Профил на механик])
+        UC4([Регистриране на клиент и кола])
+        UC5([Създаване на поръчка])
+        UC6([Разпределяне към механик])
+        UC7([AI предложение за диагностика])
+        UC8([Диагностика, труд, части])
+        UC9([Смяна на статус])
+        UC10([Приемане на доставка])
+        UC11([Справки по период])
+        UC12([Известия])
+        UC13([Проверка за просрочени поръчки])
+    end
+
+    A --- UC1 & UC2 & UC3 & UC11 & UC12
+    R --- UC1 & UC4 & UC5 & UC6 & UC7 & UC9 & UC10 & UC11 & UC12
+    M --- UC1 & UC3 & UC7 & UC8 & UC9 & UC12
+    T --- UC13
+    UC5 -. include .-> UC6
+    UC13 -. extend .-> UC12
+```
+
+#### Клас диаграма (модел на данните)
+
+```mermaid
+classDiagram
+    direction LR
+    class AppUser {
+        Long id
+        String username
+        String passwordHash
+        String fullName
+        Role role
+        boolean enabled
+    }
+    class MechanicProfile {
+        Specialization specialization
+        BigDecimal hourlyRate
+        int maxActiveOrders
+        boolean available
+    }
+    class Customer {
+        String firstName
+        String lastName
+        String phone
+        String email
+        getFullName()
+    }
+    class Car {
+        String licensePlate
+        String vin
+        String make
+        String model
+        Integer productionYear
+        Integer currentMileage
+    }
+    class RepairOrder {
+        Integer mileage
+        String problemDescription
+        String diagnosis
+        Priority priority
+        OrderStatus status
+        Specialization requiredSpecialization
+        LocalDateTime dueDate
+        BigDecimal laborTotal
+        BigDecimal partsTotal
+        BigDecimal totalAmount
+        String aiSuggestion
+        Long version
+        recalculateTotals()
+        isOverdue()
+    }
+    class LaborEntry {
+        String description
+        BigDecimal hours
+        BigDecimal hourlyRate
+        getTotal()
+    }
+    class Part {
+        String partNumber
+        String name
+        BigDecimal unitPrice
+        int quantityInStock
+        int minQuantity
+        Long version
+        isLowStock()
+    }
+    class OrderPart {
+        int quantity
+        BigDecimal unitPrice
+        getTotal()
+    }
+    class Supplier {
+        String name
+        String phone
+    }
+    class PartDelivery {
+        int quantity
+        BigDecimal unitCost
+        LocalDateTime deliveredAt
+    }
+    class Notification {
+        NotificationType type
+        String message
+        Role recipientRole
+        boolean read
+    }
+    class OrderStatus {
+        <<enumeration>>
+        NEW
+        ASSIGNED
+        IN_PROGRESS
+        WAITING_PARTS
+        COMPLETED
+        DELIVERED
+        CANCELLED
+        canMoveTo(next)
+    }
+
+    AppUser "1" -- "0..1" MechanicProfile
+    Customer "1" -- "*" Car : притежава
+    Car "1" -- "*" RepairOrder
+    MechanicProfile "0..1" -- "*" RepairOrder : изпълнява
+    RepairOrder "1" *-- "*" LaborEntry
+    RepairOrder "1" *-- "*" OrderPart
+    OrderPart "*" -- "1" Part
+    PartDelivery "*" -- "1" Part
+    PartDelivery "*" -- "1" Supplier
+    Notification "*" -- "0..1" RepairOrder
+    Notification "*" -- "0..1" Part
+    Notification "*" -- "0..1" AppUser : получател
+    RepairOrder ..> OrderStatus
+```
+
+#### Клас диаграма (бизнес слой и шаблони)
+
+```mermaid
+classDiagram
+    direction TB
+    class OrderService {
+        +create(OrderForm) RepairOrder
+        +autoAssign(orderId) boolean
+        +assignTo(orderId, mechanicId)
+        +changeStatus(orderId, status)
+    }
+    class AssignmentStrategy {
+        <<interface>>
+        +selectMechanic(spec, candidates) Optional~MechanicProfile~
+    }
+    class SpecializationWorkloadStrategy
+    class OrderStatusPolicy {
+        +canChange(role, isOwner, from, to)$ boolean
+    }
+    class ApplicationEventPublisher {
+        <<Spring>>
+    }
+    class NotificationEventListener {
+        +onStatusChanged(OrderStatusChangedEvent)
+        +onAssigned(OrderAssignedEvent)
+        +onLowStock(LowStockEvent)
+        +onShortage(PartShortageEvent)
+    }
+    class DiagnosisAssistantService {
+        +suggest(text, carId, mileage) DiagnosisSuggestion
+        +suggestForOrder(orderId)
+    }
+    class DiagnosisProvider {
+        <<interface>>
+        +suggest(request, catalog) DiagnosisSuggestion
+    }
+    class LlmDiagnosisProvider
+    class KeywordDiagnosisProvider
+    class LlmClient {
+        +chat(system, user) String
+    }
+
+    OrderService --> AssignmentStrategy : Strategy
+    AssignmentStrategy <|.. SpecializationWorkloadStrategy
+    OrderService ..> OrderStatusPolicy
+    OrderService --> ApplicationEventPublisher : публикува събития
+    ApplicationEventPublisher ..> NotificationEventListener : Observer
+    DiagnosisAssistantService --> LlmDiagnosisProvider
+    DiagnosisAssistantService --> KeywordDiagnosisProvider : резервен режим
+    DiagnosisProvider <|.. LlmDiagnosisProvider
+    DiagnosisProvider <|.. KeywordDiagnosisProvider
+    LlmDiagnosisProvider --> LlmClient
+```
+
+#### Диаграма на състоянията на поръчка
+
+```mermaid
+stateDiagram-v2
+    [*] --> NEW : рецепционист създава
+    NEW --> ASSIGNED : разпределяне (авт./ръчно)
+    ASSIGNED --> NEW : отменено разпределяне
+    ASSIGNED --> IN_PROGRESS : механикът започва
+    IN_PROGRESS --> WAITING_PARTS : липсва част
+    WAITING_PARTS --> IN_PROGRESS : частта е доставена
+    IN_PROGRESS --> COMPLETED : диагностика + труд въведени
+    COMPLETED --> IN_PROGRESS : връщане за доработка
+    COMPLETED --> DELIVERED : колата е предадена
+    NEW --> CANCELLED
+    ASSIGNED --> CANCELLED
+    IN_PROGRESS --> CANCELLED
+    WAITING_PARTS --> CANCELLED
+    DELIVERED --> [*]
+    CANCELLED --> [*]
+```
+
+#### Sequence диаграма - нова поръчка с автоматично разпределяне
+
+```mermaid
+sequenceDiagram
+    actor R as Рецепционист
+    participant C as OrderController
+    participant S as OrderService
+    participant MS as MechanicService
+    participant ST as SpecializationWorkloadStrategy
+    participant DB as RepairOrderRepository
+    participant EP as ApplicationEventPublisher
+    participant NL as NotificationEventListener
+
+    R->>C: POST /orders (кола, пробег, описание, приоритет, специализация)
+    C->>S: create(form)
+    S->>S: проверка на пробега, срок = сега + дни по приоритет
+    S->>DB: save(order) [NEW]
+    S->>MS: findAllWithWorkload()
+    MS-->>S: механици + активни поръчки
+    S->>ST: selectMechanic(специализация, кандидати)
+    ST-->>S: най-малко натовареният подходящ механик
+    S->>S: order.mechanic = m, status = ASSIGNED
+    S->>EP: OrderAssignedEvent
+    EP->>NL: onAssigned()
+    NL->>DB: Notification към механика
+    S-->>C: поръчката
+    C-->>R: redirect /orders/{id} + "разпределена към ..."
+```
+
+#### Sequence диаграма - изписване на част при недостатъчна наличност
+
+```mermaid
+sequenceDiagram
+    actor M as Механик
+    participant C as OrderWorkController
+    participant W as OrderWorkService
+    participant P as PartRepository
+    participant EP as ApplicationEventPublisher
+    participant NL as NotificationEventListener
+
+    M->>C: POST /orders/{id}/parts (част, количество)
+    C->>W: issuePart(orderId, partId, qty)
+    W->>W: проверка - механикът на поръчката ли е, не е приключена
+    W->>P: findById(partId)
+    alt наличност >= количество
+        W->>W: наличност -= qty, OrderPart с текущата цена, преизчисляване на сметката
+        opt наличност <= минимум
+            W->>EP: LowStockEvent
+            EP->>NL: известие "ниска наличност" към рецепцията
+        end
+        W-->>C: ISSUED
+    else недостатъчна наличност
+        W->>EP: PartShortageEvent
+        EP->>NL: известие "недостатъчна наличност" към рецепцията
+        W->>W: статус = WAITING_PARTS
+        W-->>C: SHORTAGE
+    end
+    C-->>M: съобщение на страницата
+```
+
+#### Sequence диаграма - AI предложение
+
+```mermaid
+sequenceDiagram
+    actor U as Рецепционист / механик
+    participant A as AiApiController
+    participant D as DiagnosisAssistantService
+    participant L as LlmDiagnosisProvider
+    participant LC as LlmClient
+    participant LLM as Llama 3.1 (Ollama/Groq)
+    participant K as KeywordDiagnosisProvider
+
+    U->>A: POST /api/ai/diagnose {описание, кола}
+    A->>D: suggest(...)
+    D->>D: зарежда данни за колата и частите в склада
+    D->>L: suggest(request, catalog)
+    L->>LC: chat(system prompt, описание + кола + части)
+    LC->>LLM: POST /chat/completions (JSON режим)
+    alt моделът отговори
+        LLM-->>LC: JSON {causes, specialization, priority, ...}
+        LC-->>L: текст
+        L->>L: парсване, валидиране на enum-и, свързване на частите със склада
+        L-->>D: DiagnosisSuggestion (source = llm)
+    else грешка / timeout / невалиден отговор
+        L--xD: изключение
+        D->>K: suggest(request, catalog)
+        K-->>D: DiagnosisSuggestion (source = fallback)
+    end
+    D->>D: запис в events.log
+    D-->>A: предложение
+    A-->>U: JSON - формата попълва специализация и приоритет
+```
+
+### 3.3 Концептуален модел на базата данни (ER диаграма, модел на Чен)
+
+Правоъгълник = същност, ромб = връзка, овал = атрибут (подчертаният е ключ), върху линиите е кардиналността.
+
+```mermaid
+flowchart LR
+    %% същности
+    USER[ПОТРЕБИТЕЛ]
+    MECH[ПРОФИЛ НА МЕХАНИК]
+    CUST[КЛИЕНТ]
+    CAR[АВТОМОБИЛ]
+    ORD[РЕМОНТНА ПОРЪЧКА]
+    PART[РЕЗЕРВНА ЧАСТ]
+    SUP[ДОСТАВЧИК]
+    NOTE[ИЗВЕСТИЕ]
+
+    %% връзки
+    R1{има профил}
+    R2{притежава}
+    R3{за}
+    R4{изпълнява}
+    R5{вложена в<br/>к-во, цена}
+    R6{доставя<br/>к-во, цена, дата}
+    R7{труд<br/>часове, ставка}
+    R8{получава}
+    R9{отнася се за}
+
+    USER ---|1| R1 ---|1| MECH
+    CUST ---|1| R2 ---|N| CAR
+    CAR ---|1| R3 ---|N| ORD
+    MECH ---|1| R4 ---|N| ORD
+    ORD ---|M| R5 ---|N| PART
+    SUP ---|M| R6 ---|N| PART
+    MECH ---|M| R7 ---|N| ORD
+    USER ---|1| R8 ---|N| NOTE
+    NOTE ---|N| R9 ---|1| ORD
+
+    %% атрибути
+    u1([<u>username</u>]) --- USER
+    u2([име]) --- USER
+    u3([роля]) --- USER
+    m1([специализация]) --- MECH
+    m2([ставка]) --- MECH
+    m3([капацитет]) --- MECH
+    c1([<u>id</u>]) --- CUST
+    c2([име, фамилия]) --- CUST
+    c3([телефон]) --- CUST
+    a1([<u>рег. номер</u>]) --- CAR
+    a2([VIN]) --- CAR
+    a3([марка, модел]) --- CAR
+    a4([пробег]) --- CAR
+    o1([<u>номер</u>]) --- ORD
+    o2([описание]) --- ORD
+    o3([приоритет]) --- ORD
+    o4([статус]) --- ORD
+    o5([срок]) --- ORD
+    o6([диагностика]) --- ORD
+    o7([сума]) --- ORD
+    p1([<u>кат. номер</u>]) --- PART
+    p2([наименование]) --- PART
+    p3([цена]) --- PART
+    p4([наличност]) --- PART
+    s1([<u>име</u>]) --- SUP
+    n1([тип]) --- NOTE
+    n2([съобщение]) --- NOTE
+```
+
+Връзките M:N „вложена в“, „доставя“ и „труд“ се реализират в релационната схема като отделни таблици
+(`order_part`, `part_delivery`, `labor_entry`) със собствени атрибути.
+
+---
+
+## 4. Реализация на системата
+
+### 4.1 База данни - релационна схема
+
+СУБД: **PostgreSQL 17**. Схемата се създава от Flyway миграции:
+
+- `V1__init_schema.sql` - всички таблици, индекси и ограничения;
+- `V2__ai_suggestion.sql` - колони за AI предложението към поръчката;
+- `V3__version_defaults.sql` - `version` NOT NULL DEFAULT 0 (открито от интеграционен тест).
+
+```mermaid
+erDiagram
+    app_user ||--o| mechanic_profile : "user_id"
+    customer ||--o{ car : "owner_id"
+    car ||--o{ repair_order : "car_id"
+    mechanic_profile ||--o{ repair_order : "mechanic_id"
+    repair_order ||--o{ labor_entry : "order_id"
+    repair_order ||--o{ order_part : "order_id"
+    part ||--o{ order_part : "part_id"
+    part ||--o{ part_delivery : "part_id"
+    supplier ||--o{ part_delivery : "supplier_id"
+    app_user ||--o{ notification : "recipient_id"
+    repair_order ||--o{ notification : "order_id"
+    part ||--o{ notification : "part_id"
+```
+
+**app_user** - потребители на системата
+
+| Колона | Тип | Ограничения | Описание |
+|---|---|---|---|
+| id | BIGSERIAL | PK | |
+| username | VARCHAR(50) | NOT NULL, UNIQUE | потребителско име |
+| password_hash | VARCHAR(255) | NOT NULL | BCrypt хеш |
+| full_name | VARCHAR(100) | NOT NULL | име и фамилия |
+| email, phone | VARCHAR | | контакти |
+| role | VARCHAR(20) | NOT NULL, CHECK (ADMIN, RECEPTIONIST, MECHANIC) | роля |
+| enabled | BOOLEAN | NOT NULL, DEFAULT TRUE | активен акаунт |
+| created_at | TIMESTAMP | NOT NULL | |
+
+**mechanic_profile** - профил на механик
+
+| Колона | Тип | Ограничения | Описание |
+|---|---|---|---|
+| id | BIGSERIAL | PK | |
+| user_id | BIGINT | FK → app_user, UNIQUE | връзка 1:1 |
+| specialization | VARCHAR(30) | NOT NULL | ENGINE, BRAKES, ... GENERAL |
+| hourly_rate | NUMERIC(10,2) | NOT NULL, ≥ 0 | часова ставка |
+| max_active_orders | INTEGER | NOT NULL, > 0 | капацитет |
+| available | BOOLEAN | NOT NULL | на линия / отсъства |
+
+**customer** - клиенти: `id`, `first_name`, `last_name`, `phone` (NOT NULL), `email`, `created_at`, `created_by` (FK → app_user).
+
+**car** - автомобили
+
+| Колона | Тип | Ограничения | Описание |
+|---|---|---|---|
+| id | BIGSERIAL | PK | |
+| owner_id | BIGINT | FK → customer, NOT NULL | собственик |
+| license_plate | VARCHAR(15) | NOT NULL, UNIQUE | без интервали, главни букви |
+| vin | VARCHAR(17) | UNIQUE | |
+| make, model | VARCHAR(50) | NOT NULL | марка, модел |
+| production_year | INTEGER | | |
+| engine_type | VARCHAR(30) | | |
+| current_mileage | INTEGER | ≥ 0 | последен известен пробег |
+
+**repair_order** - ремонтни поръчки
+
+| Колона | Тип | Ограничения | Описание |
+|---|---|---|---|
+| id | BIGSERIAL | PK | номер на поръчката |
+| car_id | BIGINT | FK → car, NOT NULL | |
+| mechanic_id | BIGINT | FK → mechanic_profile | NULL докато не е разпределена |
+| created_by | BIGINT | FK → app_user | приел поръчката |
+| mileage | INTEGER | NOT NULL, ≥ 0 | пробег при приемане |
+| problem_description | TEXT | NOT NULL | описание от клиента |
+| diagnosis | TEXT | | диагностика на механика |
+| priority | VARCHAR(20) | NOT NULL | LOW, NORMAL, HIGH, URGENT |
+| status | VARCHAR(20) | NOT NULL, индекс | виж диаграмата на състоянията |
+| required_specialization | VARCHAR(30) | NOT NULL | ползва се за разпределянето |
+| created_at, due_date | TIMESTAMP | NOT NULL | приемане, краен срок |
+| started_at, completed_at, delivered_at | TIMESTAMP | | моменти на смяна на статус |
+| labor_total, parts_total, total_amount | NUMERIC(10,2) | NOT NULL | сметка |
+| overdue_notified | BOOLEAN | NOT NULL | известието за просрочване е пратено |
+| ai_suggestion, ai_suggested_at | TEXT, TIMESTAMP | | последно AI предложение |
+| version | BIGINT | NOT NULL | оптимистично заключване |
+
+**labor_entry** - извършен труд: `id`, `order_id` (FK, CASCADE), `mechanic_id` (FK), `description`, `hours` NUMERIC(6,2) > 0, `hourly_rate` NUMERIC(10,2), `created_at`.
+
+**part** - резервни части: `id`, `part_number` UNIQUE, `name`, `manufacturer`, `unit_price` NUMERIC(10,2) ≥ 0, `quantity_in_stock` ≥ 0, `min_quantity` ≥ 0, `version`.
+
+**supplier** - доставчици: `id`, `name` UNIQUE, `phone`, `email`.
+
+**part_delivery** - приемане на части: `id`, `supplier_id` (FK), `part_id` (FK), `quantity` > 0, `unit_cost`, `delivered_at` (индекс), `received_by` (FK → app_user).
+
+**order_part** - изписани части: `id`, `order_id` (FK, CASCADE), `part_id` (FK), `quantity` > 0, `unit_price` (цената към момента на изписване), `issued_at` (индекс), `issued_by`.
+
+**notification** - известия: `id`, `type`, `message`, `recipient_id` (FK → app_user) **или** `recipient_role`, `order_id`, `part_id`, `is_read`, `created_at`. Индекси по (получател, прочетено).
+
+### 4.2 Слой за работа с базата данни (JPA / Hibernate)
+
+- **JPA обекти** (`model/`) с анотации `@Entity`, `@ManyToOne`, `@OneToMany(cascade, orphanRemoval)`; изброимите типове се пазят като текст (`@Enumerated(STRING)`).
+- **Репозитории** - интерфейси, наследяващи `JpaRepository` (Repository pattern). Заявки чрез имена на методи (`findByUsername`), JPQL (`@Query`) и **Specifications** за динамичния филтър на поръчките (`OrderSpecifications`).
+- **N+1 проблем** - решен с `join fetch` и `@EntityGraph` (поръчка + кола + собственик + механик с една заявка). `open-in-view` е изключен.
+- **Справки** - агрегиращи JPQL заявки с `select new ...` към record-и (`ReportService`).
+- **Оптимистично заключване** - `@Version` в `RepairOrder` и `Part`. При едновременна промяна вторият потребител получава съобщение „Някой друг промени данните“ вместо тихо презаписване.
+- **Схема** - само чрез Flyway; Hibernate е с `ddl-auto=validate` и проверява при старт, че обектите съвпадат с таблиците.
+
+### 4.3 Бизнес логика и графичен интерфейс
+
+**Ключови правила**
+
+- *Разпределяне* (`SpecializationWorkloadStrategy`): само механици на линия със свободен капацитет → първо с нужната специализация → ако няма, механик с обща специализация → най-нисък процент натоварване, после най-малко активни поръчки.
+- *Статуси* (`OrderStatusPolicy`): механикът сменя само своите поръчки (започва, чака части, приключва); рецепционистът предава колата, отказва, връща за доработка; администраторът - всички позволени преходи. Поръчка не може да се приключи без диагностика и труд.
+- *Сметка*: труд = Σ часове × ставката на механика към момента; части = Σ количество × цената към момента на изписване.
+- *Склад*: наличността се променя само чрез доставка (+), изписване (-) и връщане (+). Не може да падне под 0.
+- *Срок*: по приоритет - спешен 1 ден, висок 2, нормален 5, нисък 10 (или ръчно).
+
+**Използвани шаблони за дизайн**
+
+| Шаблон | Къде | Защо |
+|---|---|---|
+| MVC | `web/` + Thymeleaf | разделяне на изглед, контролер и модел |
+| Layered architecture | целия проект | слабо свързани слоеве |
+| Dependency Injection | всички услуги (през конструктор) | лесна подмяна и тестване с mock-ове |
+| Repository | `repository/` | абстракция над достъпа до данни |
+| Strategy | `AssignmentStrategy`, `DiagnosisProvider` | сменяем алгоритъм за разпределяне; LLM или резервен източник |
+| Observer | Spring събития + `NotificationEventListener` | известията не са вградени в бизнес логиката |
+| DTO | `api/dto`, `web/form` | API-то и формите не излагат JPA обектите |
+| Specification | `OrderSpecifications` | динамични заявки по филтри |
+| Template method / Scheduler | `OverdueOrderChecker` (`@Scheduled`) | периодична проверка |
+
+**Страници на интерфейса** (33 Thymeleaf шаблона): вход; табло; служители; механици и „моят профил“;
+клиенти, автомобили (с история); поръчки (списък с филтри, нова, детайли с AI, диагностика, труд, части, сметка,
+бутони за статус); „моите поръчки“ за механика; склад, доставки, доставчици; известия; 4 справки с графика.
+
+### 4.4 Модул за регистриране на събития (Log4j2)
+
+Logback е изключен от всички стартери и е заменен с **Log4j2** (`spring-boot-starter-log4j2`).
+Конфигурацията е в `src/main/resources/log4j2-spring.xml`:
+
+- `logs/mechtech.log` - общ лог на приложението (ротация по ден и 10 MB);
+- `logs/events.log` - отделен логър `SYSTEM_EVENTS` само за събития в системата (кой, какво, детайли).
+
+`EventLogService` записва: вход/неуспешен вход, създаване на служители, клиенти, коли, части, доставчици;
+създаване, разпределяне и смяна на статус на поръчки; диагностика, труд, изписване/връщане на части, недостиг;
+известия към клиенти, просрочени поръчки, AI предложения.
+
+Пример от `events.log`:
+
+```
+2026-11-29 17:43:47 | maria | ORDER_CREATED | #3 B1234AB приоритет HIGH, BRAKES
+2026-11-29 17:43:47 | maria | ORDER_NOT_ASSIGNED | #3 няма свободен механик за BRAKES
+2026-11-29 17:48:27 | ivan | PART_ISSUED | 2 бр. BP-001 -> #2, остават 1
+2026-11-29 17:48:27 | ivan | PART_SHORTAGE | #2 иска 5 бр. BP-001, налични 1
+2026-11-29 17:50:56 | system | ORDER_OVERDUE | #4
+2026-11-29 19:58:02 | maria | AI_SUGGESTION | llm/llama3.1:8b -> BRAKES, HIGH, 6823 ms
+```
+
+### 4.5 API документация
+
+REST API-то е под `/api/**`. Документацията се генерира автоматично от кода (springdoc-openapi):
+
+- **Swagger UI** - `/swagger-ui.html` (може да се изпробва всеки метод с бутона *Authorize*);
+- **OpenAPI 3 JSON** - `/v3/api-docs`.
+
+Автентикация: HTTP Basic или сесия от браузъра. Грешките са в стандартен формат *Problem Details* (RFC 9457).
+
+| Група | Методи |
+|---|---|
+| Ремонтни поръчки | `GET /api/orders` (филтри), `GET /api/orders/{id}`, `POST /api/orders`, `POST /api/orders/{id}/status`, `POST /api/orders/{id}/assign`, `POST /api/orders/{id}/auto-assign` |
+| Номенклатури | `GET /api/customers`, `GET /api/cars`, `GET /api/cars/{id}/history`, `GET /api/parts`, `GET /api/mechanics` |
+| Справки | `GET /api/reports/orders-by-status`, `/parts`, `/revenue`, `/revenue/daily`, `/mechanics` (параметри `from`, `to`) |
+| Известия | `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read` |
+| AI | `POST /api/ai/diagnose`, `GET /api/ai/status` |
+
+---
+
+## 5. Функционалност с изкуствен интелект
+
+### 5.1 Избран подход
+
+**AI асистент за диагностика** с голям езиков модел **Llama 3.1 8B** (Meta, отворен модел).
+По свободното описание на проблема от клиента и данните за колата асистентът предлага:
+
+- 2-3 вероятни технически причини;
+- нужната **специализация** на механика (използва се директно от автоматичното разпределяне);
+- **приоритет**;
+- очакван труд в часове;
+- вероятно нужни части - **свързани с реалния склад** (каталожен номер и наличност);
+- кратък съвет към механика.
+
+Използва се *prompt engineering* с JSON режим, без допълнително обучение на модела. Системният prompt описва
+ролята (автомеханик-диагностик), позволените кодове на специализациите с българските им имена, правилата за
+приоритет и формата на отговора.
+
+### 5.2 Обработвани данни
+
+| Вход | Източник |
+|---|---|
+| Описание на проблема | въведено от рецепциониста / записано в поръчката |
+| Марка, модел, година, двигател, пробег | таблица `car` / формата |
+| Списък с части в склада (каталожен номер - име) | таблица `part` |
+
+Изход: JSON обект, който се валидира: непознатите стойности на специализация/приоритет се заменят с GENERAL/NORMAL,
+часовете се ограничават до 0-40, частите се свързват със склада по каталожен номер или по общ корен на думите,
+а измислените от модела каталожни номера се премахват. Предложението се записва към поръчката (`ai_suggestion`)
+и в `events.log`.
+
+### 5.3 Начин на интеграция
+
+- **Клиент** (`LlmClient`) към OpenAI-съвместимото `/chat/completions` API. Затова същият код работи с:
+  - **Ollama** локално (`http://localhost:11434/v1`, модел `llama3.1:8b`, без ключ);
+  - **Groq** онлайн (`https://api.groq.com/openai/v1`, модел `llama-3.1-8b-instant`, безплатен ключ).
+- **Резервен режим** (`KeywordDiagnosisProvider`) - ако моделът е недостъпен, бави се повече от зададеното време
+  или върне невалиден отговор, системата класифицира по ключови думи. Работата никога не спира заради AI.
+- **В интерфейса:**
+  - формата „Нова поръчка“ има бутон **AI предложение (Llama)**. Той показва причините и части и сам попълва
+    специализацията и приоритета (рецепционистът може да ги промени);
+  - страницата на поръчката има панел **AI асистент за диагностика** с бутон „Генерирай предложение“.
+- **В API-то**: `POST /api/ai/diagnose`.
+
+### 5.4 Тестови резултати на AI функционалността
+
+**Автоматични тестове** (без истински модел, с mock): парсване на JSON дори с текст и ``` около него, невалидни
+стойности, липса на причини, свързване на частите, преминаване към резервен режим при грешка - 26 теста
+(`LlmDiagnosisProviderTest`, `KeywordDiagnosisProviderTest`, `PartMatcherTest`, `DiagnosisAssistantServiceTest`).
+
+**Оценка с истинския модел** - 12 типични описания, по едно-две за всяка специализация
+(скрипт `docs/ai-evaluation/evaluate.py`, Llama 3.1 8B през Ollama, NVIDIA RTX 4060 Ti):
+
+| Описание | Очаквано | Предложено | Приоритет | Време (ms) | Вярно |
+|---|---|---|---|---|---|
+| Скърцат спирачките отпред и колата дърпа надясно при спиране | BRAKES | BRAKES | HIGH | 7329 | да |
+| Педалът на спирачката потъва и вибрира при натискане | BRAKES | BRAKES | HIGH | 7528 | да |
+| Двигателят чука на студено и пуши син дим от ауспуха | ENGINE | ENGINE | HIGH | 7788 | да |
+| Свети check engine, колата губи мощност и работи неравномерно | ENGINE | ENGINE | HIGH | 6722 | да |
+| Колата не пали сутрин, стартерът цъка, лампите примигват | ELECTRICAL | ELECTRICAL | HIGH | 6722 | да |
+| Не светят задните стопове и мигачите работят много бързо | ELECTRICAL | BRAKES | HIGH | 7297 | не |
+| Трудно влиза първа и задна скорост, съединителят хваща високо | TRANSMISSION | TRANSMISSION | HIGH | 8774 | да |
+| Трака отпред на неравности и воланът тресе над 100 км/ч | SUSPENSION | SUSPENSION | HIGH | 5818 | да |
+| Климатикът духа топъл въздух, а преди беше студен | AIR_CONDITIONING | AIR_CONDITIONING | LOW | 5472 | да |
+| Парното не топли, а вентилаторът работи | AIR_CONDITIONING | AIR_CONDITIONING | LOW | 8572 | да |
+| Вдлъбнатина на задната лява врата след удар на паркинг | BODYWORK | BODYWORK | LOW | 7873 | да |
+| Годишно обслужване - смяна на масло и филтри | GENERAL | GENERAL | LOW | 5648 | да |
+
+**Резултат:** вярна специализация в **11 от 12 случая (91%)**, средно време **7,1 s**, всички 12 отговора са от модела.
+
+**Наблюдения:**
+
+- Единствената грешка е логична. „Стопове“ звучи като „спирачки“, затова моделът е избрал спирачна система
+  вместо електрика. Рецепционистът вижда предложението и може да го коригира.
+- Първа версия на prompt-а класифицираше климатика като „електрика“ и измисляше каталожни номера. След описанието
+  на всяка специализация с българското ѝ име и изричната забрана за измислени номера това изчезна.
+- Малкият модел (8B) понякога пише неточен български в причините. Онлайн може да се ползва по-голям Llama
+  (напр. 70B през Groq) само със смяна на `AI_MODEL`, без промяна в кода.
+- Затова предложението е помощ за човека, а не автоматично решение. Окончателната диагностика въвежда механикът.
+
+---
+
+## 6. Тестови резултати
+
+Тестовете се пускат с `.\mvnw.cmd verify`. Последно изпълнение: **91 теста, 0 неуспешни**.
+
+### 6.1 JUnit тестове (unit)
+
+Изпълняват се без база и без Spring контекст. Зависимостите са подменени с Mockito, а часовникът е фиксиран.
+
+| Клас | Тестове | Какво проверява |
+|---|---|---|
+| `SpecializationWorkloadStrategyTest` | 6 | избор по специализация, най-малко натоварен, пълен капацитет, отсъстващ, резервен общ механик |
+| `OrderStatusPolicyTest` | 13 | позволени преходи; права на механик, рецепционист, администратор |
+| `OrderServiceTest` | 8 | срок по приоритет, проверка на пробега, авт. разпределяне и събития, приключване без диагностика/труд, капацитет |
+| `OrderWorkServiceTest` | 8 | изписване и наличност, ниска наличност, недостиг → „чака части“, ставка на механика, връщане, права |
+| `RepairOrderTest` | 4 | сметка труд + части, закръгляне, просрочване, ниска наличност |
+| `KeywordDiagnosisProviderTest` | 12 | класификация по ключови думи за всяка специализация, приоритет |
+| `LlmDiagnosisProviderTest` | 6 | парсване на отговора на модела, грешни стойности, prompt |
+| `PartMatcherTest` | 5 | свързване на частите със склада, премахване на измислени номера |
+| `DiagnosisAssistantServiceTest` | 3 | резервен режим при недостъпен модел, изключен AI |
+
+### 6.2 Интеграционни тестове
+
+Пускат цялото приложение срещу **истинска PostgreSQL 17 в Docker** (Testcontainers) с всички Flyway миграции.
+
+| Клас | Тестове | Какво проверява |
+|---|---|---|
+| `MechTechApplicationTests` | 2 | стартиране, миграции, схемата съвпада с JPA модела, създаден администратор |
+| `RepairWorkflowIntegrationTest` | 4 | целия процес служители → клиент → склад → поръчка → работа → приключване → предаване → известия → справки; недостиг на части; капацитет |
+| `OverdueAndLockingIntegrationTest` | 3 | известие за просрочена поръчка само веднъж; приключените не са просрочени; оптимистично заключване при едновременна промяна |
+
+### 6.3 Функционални тестове
+
+HTTP заявки към приложението (MockMvc) с истинската сигурност и база.
+
+| Група | Тестове | Какво проверява |
+|---|---|---|
+| Вход | 4 | пренасочване към вход, публична страница за вход, успешен и неуспешен вход |
+| Достъп по роли | 3 | механик няма достъп до админ/справки/клиенти; рецепционист вижда справки; механикът отива към своите поръчки |
+| Форми | 4 | регистрация на клиент, грешки при валидация, отказ без CSRF токен, админ създава механик |
+| REST API | 6 | 401 без вход, Basic auth и роли, създаване на поръчка (201 + разпределена), грешки като JSON (400/404), AI резервен режим, публична API документация |
+
+### 6.4 Грешки, открити от тестовете
+
+1. Анонимна заявка без `Accept: text/html` получаваше 401 вместо пренасочване към входа, защото HTTP Basic и формата
+   за вход се „конкурираха“. Оправено с изрични входни точки: `/api/**` → 401, всичко останало → `/login`.
+2. Поръчка, вкарана директно в базата, имаше `version = NULL` и Hibernate не можеше да я обнови. Оправено с миграция
+   `V3` (`NOT NULL DEFAULT 0`).
+
+---
+
+## 7. Стартиране и внедряване
+
+Локално (нужни са само Java 21 и Docker):
+
+```powershell
+docker compose up -d
+```
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Отваря се http://localhost:8080 (`admin` / `admin123`). За AI: `ollama pull llama3.1:8b`.
+Подробности - в [README.md](../README.md).
+
+Онлайн: Docker образ на **Render** (безплатен план), база в **Neon** (безплатна PostgreSQL), AI през **Groq**.
+Всеки `git push` прави нов deploy автоматично. Стъпките са описани в [DEPLOY.md](../DEPLOY.md).
+
+---
+
+## 8. План и история на разработката
+
+Проектът е разработен на етапи, като всеки етап е отделен commit в GitHub с описание.
+
+| № | Етап | Резултат |
+|---|---|---|
+| 1 | Основа на проекта | Spring Boot 4, Maven Wrapper, PostgreSQL в Docker, Log4j2 |
+| 2 | Модел на данните | 11 таблици, JPA обекти, репозитории, Flyway миграция |
+| 3 | Вход и роли | Spring Security, служители, профили на механици |
+| 4 | Клиенти и автомобили | регистрация и търсене |
+| 5 | Ремонтни поръчки | създаване, статуси, автоматично разпределяне, история на кола |
+| 6 | Склад и работа по поръчка | диагностика, труд, части, доставки, сметка |
+| 7 | Известия | готов автомобил, недостиг/ниска наличност, просрочени поръчки |
+| 8 | Справки | 4 справки по период, табло, графика |
+| 9 | AI асистент | Llama 3.1 през Ollama/Groq + резервен режим |
+| 10 | REST API | JSON API + Swagger документация |
+| 11 | Тестове | 91 теста - unit, интеграционни, функционални |
+| 12 | Внедряване | Dockerfile, prod профил, Render, демо данни |
+| 13 | Документация | този документ, UML и ER диаграми, оценка на AI |
+
+Обем: около 5 900 реда Java код в `src/main` и 1 400 реда тестове; 33 страници; 3 миграции на базата.

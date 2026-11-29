@@ -3,6 +3,8 @@
 Информационна система за автосервиз: автомобили, ремонтни поръчки, резервни части,
 механици и справки. Курсов проект, ТУ – Варна.
 
+Пълна документация (анализ, UML, ER модел на Чен, схема на базата, AI, тестове): [docs/documentation.md](docs/documentation.md)
+
 ## Технологии
 
 - Java 21, Spring Boot 4 (Web MVC, Security, Data JPA / Hibernate, Validation)
