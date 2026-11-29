@@ -1,0 +1,29 @@
+# Render Blueprint - New > Blueprint > избери това repo.
+# Стойностите със sync: false се въвеждат ръчно в Render (не стоят в GitHub).
+services:
+  - type: web
+    name: mechtech
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_URL            # jdbc:postgresql://<host от Neon>/<база>?sslmode=require
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD    # паролата на потребителя admin
+        sync: false
+      - key: AI_API_KEY        # ключ от console.groq.com
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_MODEL
+        value: llama-3.1-8b-instant
+      - key: DEMO_DATA
+        value: "true"

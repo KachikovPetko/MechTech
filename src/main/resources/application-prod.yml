@@ -1,0 +1,31 @@
+# Настройки за онлайн версията (Render + Neon + Groq).
+# Всички пароли и ключове идват от променливи на средата - никога не са в GitHub.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5   # безплатните бази позволяват малко връзки
+      minimum-idle: 1
+  thymeleaf:
+    cache: true
+
+server:
+  # Render е пред приложението като proxy с HTTPS
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+      timeout: 8h
+
+app:
+  admin:
+    password: ${ADMIN_PASSWORD}
+  ai:
+    base-url: ${AI_BASE_URL:https://api.groq.com/openai/v1}
+    model: ${AI_MODEL:llama-3.1-8b-instant}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
+  demo-data: ${DEMO_DATA:true}

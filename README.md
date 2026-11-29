@@ -23,7 +23,19 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
-Приложението се отваря на http://localhost:8080
+Приложението се отваря на http://localhost:8080 - вход с `admin` / `admin123`.
+
+За демо данни (служители, клиенти, склад, поръчки) при празна база:
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--app.demo-data=true"
+```
+
+Демо потребители: `reception`, `ivan`, `georgi`, `stoyan`, `dimitar` с парола `demo123`.
+
+## Онлайн версия
+
+Как се качва безплатно (Render + Neon + Groq) - стъпка по стъпка в [DEPLOY.md](DEPLOY.md).
 
 ## Тестове
 
