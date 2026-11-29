@@ -25,4 +25,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     long countUnreadForUser(Long userId, Role role);
 
     boolean existsByTypeAndPartIdAndReadFalse(NotificationType type, Long partId);
+
+    long countByReadFalse();
 }

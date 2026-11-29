@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Известия')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 900px">
+    <div class="page-header">
+        <h1><i class="bi bi-bell"></i> Известия</h1>
+        <form th:action="@{/notifications/read-all}" method="post" class="m-0" th:if="${unreadNotifications > 0}">
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-check2-all"></i> Маркирай всички като прочетени</button>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(notifications)}" class="alert alert-info">Нямаш известия.</div>
+
+    <div class="list-group shadow-sm">
+        <div th:each="n : ${notifications}" class="list-group-item d-flex gap-3 align-items-start"
+             th:classappend="${!n.read} ? 'list-group-item-warning' : ''">
+            <i class="bi fs-4" th:classappend="${n.type.name() == 'ORDER_COMPLETED'} ? 'bi-car-front-fill text-success'
+                    : (${n.type.name() == 'LOW_STOCK'} ? 'bi-box-seam text-danger'
+                    : (${n.type.name() == 'ORDER_OVERDUE'} ? 'bi-alarm text-danger' : 'bi-tools text-primary'))"></i>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <strong th:text="${n.type.label}">Тип</strong>
+                    <small class="text-muted" th:text="${#temporals.format(n.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
+                </div>
+                <div th:text="${n.message}">Съобщение</div>
+                <div class="mt-1 d-flex gap-2">
+                    <form th:if="${n.order != null}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post" class="m-0">
+                        <input type="hidden" name="orderId" th:value="${n.order.id}">
+                        <button type="submit" class="btn btn-sm btn-link p-0">Отвори поръчка #<span th:text="${n.order.id}"></span></button>
+                    </form>
+                    <a th:if="${n.part != null and n.order == null}" th:href="@{/parts/deliveries/new(partId=${n.part.id})}"
+                       class="btn btn-sm btn-link p-0">Приеми доставка</a>
+                    <form th:if="${!n.read}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-link p-0 text-secondary">Маркирай като прочетено</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

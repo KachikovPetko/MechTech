@@ -31,3 +31,6 @@ app:
   admin:
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:admin123}
+  overdue-check:
+    initial-delay-ms: 30000
+    interval-ms: 300000
