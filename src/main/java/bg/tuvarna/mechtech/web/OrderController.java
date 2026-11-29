@@ -11,6 +11,7 @@ import bg.tuvarna.mechtech.model.enums.Role;
 import bg.tuvarna.mechtech.model.enums.Specialization;
 import bg.tuvarna.mechtech.security.CurrentUserService;
 import bg.tuvarna.mechtech.service.CarService;
+import bg.tuvarna.mechtech.service.InventoryService;
 import bg.tuvarna.mechtech.service.MechanicService;
 import bg.tuvarna.mechtech.service.OrderService;
 import bg.tuvarna.mechtech.service.dto.OrderFilter;
@@ -32,13 +33,16 @@ public class OrderController {
     private final CarService carService;
     private final MechanicService mechanicService;
     private final CurrentUserService currentUser;
+    private final InventoryService inventory;
 
     public OrderController(OrderService orderService, CarService carService,
-                           MechanicService mechanicService, CurrentUserService currentUser) {
+                           MechanicService mechanicService, CurrentUserService currentUser,
+                           InventoryService inventory) {
         this.orderService = orderService;
         this.carService = carService;
         this.mechanicService = mechanicService;
         this.currentUser = currentUser;
+        this.inventory = inventory;
     }
 
     @GetMapping
@@ -107,6 +111,12 @@ public class OrderController {
         checkCanView(order, user);
         model.addAttribute("order", order);
         model.addAttribute("transitions", orderService.allowedTransitions(order, user));
+        boolean canEdit = !order.getStatus().isFinal() && order.getMechanic() != null
+                && (user.getRole() == Role.ADMIN || orderService.isAssignedMechanic(order, user));
+        model.addAttribute("canEdit", canEdit);
+        if (canEdit) {
+            model.addAttribute("parts", inventory.searchParts(null));
+        }
         if (user.getRole() != Role.MECHANIC) {
             model.addAttribute("mechanics", mechanicService.findAllWithWorkload());
         }

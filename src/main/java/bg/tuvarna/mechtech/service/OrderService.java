@@ -70,7 +70,9 @@ public class OrderService {
     public RepairOrder findDetails(Long id) {
         RepairOrder order = orderRepository.findDetailsById(id)
                 .orElseThrow(() -> new NotFoundException("Поръчка", id));
-        order.getLaborEntries().forEach(l -> l.getDescription());
+        order.getLaborEntries().forEach(l -> {
+            if (l.getMechanic() != null) l.getMechanic().getUser().getFullName();
+        });
         order.getUsedParts().forEach(p -> p.getPart().getName());
         return order;
     }
@@ -188,6 +190,14 @@ public class OrderService {
         if (!OrderStatusPolicy.canChange(user.getRole(), isAssignedMechanic(order, user), old, target)) {
             throw new BusinessException("Не може да се смени статусът от \"" + old.getLabel()
                     + "\" на \"" + target.getLabel() + "\"");
+        }
+        if (target == OrderStatus.COMPLETED) {
+            if (order.getDiagnosis() == null || order.getDiagnosis().isBlank()) {
+                throw new BusinessException("Преди да приключиш поръчката въведи диагностика");
+            }
+            if (order.getLaborEntries().isEmpty()) {
+                throw new BusinessException("Преди да приключиш поръчката въведи извършения труд");
+            }
         }
         LocalDateTime now = LocalDateTime.now(clock);
         switch (target) {
