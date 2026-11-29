@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- малки фрагменти за статус и приоритет на поръчка -->
+<span th:fragment="status(s)" class="badge" th:classappend="'badge-status-' + ${s}" th:text="${s.label}">Статус</span>
+<span th:fragment="priority(p)" class="badge" th:classappend="'badge-priority-' + ${p}" th:text="${p.label}">Приоритет</span>
+</body>
+</html>

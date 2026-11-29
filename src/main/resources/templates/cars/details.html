@@ -46,8 +46,39 @@
         </div>
         <div class="col-lg-8">
             <div class="card shadow-sm">
-                <div class="card-header">История на ремонтите</div>
-                <div class="card-body text-muted">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>История на ремонтите</span>
+                    <a sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')" th:href="@{/orders/new(carId=${car.id})}"
+                       class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Нова поръчка</a>
+                </div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(history)}">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Дата</th>
+                            <th>Пробег</th>
+                            <th>Проблем / диагностика</th>
+                            <th>Статус</th>
+                            <th class="text-end">Сума</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${history}">
+                            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.id}"></a></td>
+                            <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy')}"></td>
+                            <td class="text-nowrap" th:text="${#numbers.formatInteger(o.mileage, 1, 'WHITESPACE')} + ' км'"></td>
+                            <td class="small">
+                                <div th:text="${#strings.abbreviate(o.problemDescription, 80)}"></div>
+                                <div class="text-muted" th:if="${o.diagnosis}" th:text="${#strings.abbreviate(o.diagnosis, 80)}"></div>
+                            </td>
+                            <td><span th:replace="~{fragments/order :: status(${o.status})}"></span></td>
+                            <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)} + ' лв'"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-body text-muted" th:if="${#lists.isEmpty(history)}">
                     Още няма ремонтни поръчки за този автомобил.
                 </div>
             </div>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Нова поръчка')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 860px">
+    <div class="page-header">
+        <h1><i class="bi bi-clipboard-plus"></i> Нова ремонтна поръчка</h1>
+    </div>
+
+    <form th:action="@{/orders}" th:object="${orderForm}" method="post" class="card shadow-sm">
+        <div class="card-body">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Автомобил *</label>
+                    <select th:field="*{carId}" id="carId" class="form-select" th:errorclass="is-invalid">
+                        <option value="">-- избери автомобил --</option>
+                        <option th:each="c : ${cars}" th:value="${c.id}"
+                                th:attr="data-mileage=${c.currentMileage}"
+                                th:text="${c.licensePlate} + ' - ' + ${c.make} + ' ' + ${c.model} + ' (' + ${c.owner.fullName} + ')'"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{carId}"></div>
+                    <div class="form-text">Няма го в списъка? <a th:href="@{/customers/new}">Регистрирай клиент и кола</a></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Пробег (км) *</label>
+                    <input type="number" min="0" th:field="*{mileage}" id="mileage" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{mileage}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Описание на проблема *</label>
+                    <textarea th:field="*{problemDescription}" id="problemDescription" rows="4" class="form-control"
+                              th:errorclass="is-invalid"
+                              placeholder="Какво казва клиентът - звуци, светнали лампи, кога се проявява..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{problemDescription}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Приоритет *</label>
+                    <select th:field="*{priority}" class="form-select">
+                        <option th:each="p : ${priorities}" th:value="${p}"
+                                th:text="${p.label} + ' (до ' + ${p.daysToComplete} + ' дни)'"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Нужна специализация *</label>
+                    <select th:field="*{requiredSpecialization}" id="requiredSpecialization" class="form-select">
+                        <option th:each="s : ${specializations}" th:value="${s}" th:text="${s.label}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Краен срок</label>
+                    <input type="datetime-local" th:field="*{dueDate}" class="form-control">
+                    <div class="form-text">Празно = според приоритета</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" th:field="*{autoAssign}" id="autoAssign">
+                        <label class="form-check-label" for="autoAssign">
+                            Разпредели автоматично към свободен механик (по специализация и натоварване)
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+            <a th:href="@{/orders}" class="btn btn-outline-secondary">Отказ</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Създай поръчка</button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // при избор на кола попълва последния известен пробег
+    document.getElementById('carId').addEventListener('change', e => {
+        const km = e.target.selectedOptions[0]?.dataset.mileage;
+        const field = document.getElementById('mileage');
+        if (km && !field.value) field.value = km;
+    });
+</script>
+</body>
+</html>

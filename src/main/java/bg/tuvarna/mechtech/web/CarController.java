@@ -3,6 +3,7 @@ package bg.tuvarna.mechtech.web;
 import bg.tuvarna.mechtech.exception.BusinessException;
 import bg.tuvarna.mechtech.model.Car;
 import bg.tuvarna.mechtech.service.CarService;
+import bg.tuvarna.mechtech.service.OrderService;
 import bg.tuvarna.mechtech.web.form.CarForm;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,9 +18,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CarController {
 
     private final CarService carService;
+    private final OrderService orderService;
 
-    public CarController(CarService carService) {
+    public CarController(CarService carService, OrderService orderService) {
         this.carService = carService;
+        this.orderService = orderService;
     }
 
     @GetMapping
@@ -34,6 +37,7 @@ public class CarController {
     @GetMapping("/{id}")
     public String details(@PathVariable Long id, Model model) {
         model.addAttribute("car", carService.findById(id));
+        model.addAttribute("history", orderService.historyForCar(id));
         return "cars/details";
     }
 

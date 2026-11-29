@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Моите поръчки')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-header">
+        <h1><i class="bi bi-tools"></i> Моите поръчки</h1>
+        <span class="text-muted">
+            Натоварване: <strong th:text="${workload.activeOrders} + ' / ' + ${workload.profile.maxActiveOrders}"></strong>
+        </span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="alert alert-info">
+        Нямаш активни поръчки в момента.
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="o : ${orders}">
+            <a th:href="@{/orders/{id}(id=${o.id})}" class="card h-100 shadow-sm text-decoration-none text-reset"
+               th:classappend="${o.overdue} ? 'border-danger'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <strong>#<span th:text="${o.id}"></span> <span th:text="${o.car.licensePlate}"></span></strong>
+                        <span th:replace="~{fragments/order :: priority(${o.priority})}"></span>
+                    </div>
+                    <div class="small text-muted mb-2" th:text="${o.car.make} + ' ' + ${o.car.model}"></div>
+                    <p class="small mb-2" th:text="${#strings.abbreviate(o.problemDescription, 110)}"></p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span th:replace="~{fragments/order :: status(${o.status})}"></span>
+                        <small th:classappend="${o.overdue} ? 'text-danger fw-bold' : 'text-muted'">
+                            <i class="bi bi-clock"></i> <span th:text="${#temporals.format(o.dueDate, 'dd.MM HH:mm')}"></span>
+                        </small>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

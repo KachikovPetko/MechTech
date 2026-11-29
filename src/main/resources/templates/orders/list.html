@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Поръчки')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-lg-5 py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-header">
+        <h1><i class="bi bi-clipboard-check"></i> Ремонтни поръчки</h1>
+        <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Нова поръчка</a>
+    </div>
+
+    <form method="get" class="card card-body shadow-sm mb-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small">Статус</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">Всички</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                            th:selected="${filter.status == s}"></option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Механик</label>
+                <select name="mechanicId" class="form-select form-select-sm">
+                    <option value="">Всички</option>
+                    <option th:each="w : ${mechanics}" th:value="${w.profile.id}" th:text="${w.profile.user.fullName}"
+                            th:selected="${filter.mechanicId == w.profile.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">От дата</label>
+                <input type="date" name="from" th:value="${filter.from}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">До дата</label>
+                <input type="date" name="to" th:value="${filter.to}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-funnel"></i> Филтрирай</button>
+                <a th:href="@{/orders}" class="btn btn-sm btn-outline-secondary">Изчисти</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Автомобил</th>
+                    <th>Клиент</th>
+                    <th>Проблем</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Механик</th>
+                    <th>Срок</th>
+                    <th class="text-end">Сума</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}" th:classappend="${o.overdue} ? 'table-danger'">
+                    <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.id}">1</a></td>
+                    <td>
+                        <strong th:text="${o.car.licensePlate}"></strong>
+                        <div class="small text-muted" th:text="${o.car.make} + ' ' + ${o.car.model}"></div>
+                    </td>
+                    <td th:text="${o.car.owner.fullName}"></td>
+                    <td class="small" th:text="${#strings.abbreviate(o.problemDescription, 60)}"></td>
+                    <td><span th:replace="~{fragments/order :: priority(${o.priority})}"></span></td>
+                    <td><span th:replace="~{fragments/order :: status(${o.status})}"></span></td>
+                    <td th:text="${o.mechanic != null} ? ${o.mechanic.user.fullName} : '-'"></td>
+                    <td class="small">
+                        <span th:text="${#temporals.format(o.dueDate, 'dd.MM HH:mm')}"></span>
+                        <i th:if="${o.overdue}" class="bi bi-alarm text-danger" title="Просрочена"></i>
+                    </td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)} + ' лв'"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="9" class="text-center text-muted py-4">Няма поръчки по зададените критерии</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

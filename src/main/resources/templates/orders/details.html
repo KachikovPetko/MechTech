@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Поръчка #' + ${order.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-header">
+        <h1>
+            <i class="bi bi-clipboard-check"></i> Поръчка #<span th:text="${order.id}">1</span>
+            <span th:replace="~{fragments/order :: status(${order.status})}"></span>
+            <span th:if="${order.overdue}" class="badge bg-danger"><i class="bi bi-alarm"></i> Просрочена</span>
+        </h1>
+        <div class="d-flex gap-2 flex-wrap" th:if="${!#lists.isEmpty(transitions)}">
+            <form th:each="t : ${transitions}" th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="m-0">
+                <input type="hidden" name="status" th:value="${t}">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${t.name() == 'CANCELLED'} ? 'btn-outline-danger' : 'btn-outline-primary'"
+                        th:text="'→ ' + ${t.label}">Статус</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- лява колона: данни за поръчката -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Описание на проблема</div>
+                <div class="card-body">
+                    <p class="mb-0" style="white-space: pre-line" th:text="${order.problemDescription}"></p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Диагностика</div>
+                <div class="card-body">
+                    <p th:if="${order.diagnosis}" style="white-space: pre-line" class="mb-0" th:text="${order.diagnosis}"></p>
+                    <p th:unless="${order.diagnosis}" class="text-muted mb-0">Още няма въведена диагностика.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- дясна колона -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Автомобил и клиент</div>
+                <div class="card-body small">
+                    <a th:href="@{/cars/{id}(id=${order.car.id})}" class="fw-bold fs-6" th:text="${order.car.licensePlate}"></a>
+                    <div th:text="${order.car.make} + ' ' + ${order.car.model}"></div>
+                    <div class="text-muted">Пробег при приемане:
+                        <span th:text="${#numbers.formatInteger(order.mileage, 1, 'WHITESPACE')} + ' км'"></span></div>
+                    <hr>
+                    <div th:text="${order.car.owner.fullName}"></div>
+                    <div class="text-muted" th:text="${order.car.owner.phone}"></div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Детайли</div>
+                <div class="card-body small">
+                    <dl class="row mb-0">
+                        <dt class="col-6">Приоритет</dt>
+                        <dd class="col-6"><span th:replace="~{fragments/order :: priority(${order.priority})}"></span></dd>
+                        <dt class="col-6">Специализация</dt>
+                        <dd class="col-6" th:text="${order.requiredSpecialization.label}"></dd>
+                        <dt class="col-6">Приета</dt>
+                        <dd class="col-6" th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                        <dt class="col-6">Срок</dt>
+                        <dd class="col-6" th:text="${#temporals.format(order.dueDate, 'dd.MM.yyyy HH:mm')}"></dd>
+                        <dt class="col-6" th:if="${order.startedAt}">Започната</dt>
+                        <dd class="col-6" th:if="${order.startedAt}" th:text="${#temporals.format(order.startedAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                        <dt class="col-6" th:if="${order.completedAt}">Приключена</dt>
+                        <dd class="col-6" th:if="${order.completedAt}" th:text="${#temporals.format(order.completedAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                        <dt class="col-6" th:if="${order.deliveredAt}">Предадена</dt>
+                        <dd class="col-6" th:if="${order.deliveredAt}" th:text="${#temporals.format(order.deliveredAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                        <dt class="col-6">Приел</dt>
+                        <dd class="col-6" th:text="${order.createdBy != null} ? ${order.createdBy.fullName} : '-'"></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Механик</div>
+                <div class="card-body">
+                    <div th:if="${order.mechanic}">
+                        <strong th:text="${order.mechanic.user.fullName}"></strong>
+                        <div class="small text-muted" th:text="${order.mechanic.specialization.label}"></div>
+                    </div>
+                    <div th:unless="${order.mechanic}" class="text-muted">Не е разпределена</div>
+
+                    <div sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')"
+                         th:if="${order.status.name() == 'NEW' or order.status.name() == 'ASSIGNED'}" class="mt-3">
+                        <form th:if="${order.status.name() == 'NEW'}" th:action="@{/orders/{id}/auto-assign(id=${order.id})}"
+                              method="post" class="mb-2">
+                            <button class="btn btn-sm btn-success w-100" type="submit">
+                                <i class="bi bi-magic"></i> Разпредели автоматично
+                            </button>
+                        </form>
+                        <form th:action="@{/orders/{id}/assign(id=${order.id})}" method="post">
+                            <div class="input-group input-group-sm">
+                                <select name="mechanicId" class="form-select" required>
+                                    <option value="">Избери механик...</option>
+                                    <option th:each="w : ${mechanics}" th:value="${w.profile.id}"
+                                            th:disabled="${!w.profile.available}"
+                                            th:text="${w.profile.user.fullName} + ' - ' + ${w.profile.specialization.label} + ' (' + ${w.activeOrders} + '/' + ${w.profile.maxActiveOrders} + ')'"></option>
+                                </select>
+                                <button class="btn btn-outline-primary" type="submit">Задай</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

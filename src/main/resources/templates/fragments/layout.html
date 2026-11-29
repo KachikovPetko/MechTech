@@ -23,6 +23,12 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" th:href="@{/}">Табло</a></li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+                    <a class="nav-link" th:href="@{/orders}">Поръчки</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('MECHANIC')">
+                    <a class="nav-link" th:href="@{/orders/my}">Моите поръчки</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
                     <a class="nav-link" th:href="@{/customers}">Клиенти</a>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
