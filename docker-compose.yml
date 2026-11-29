@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mechtech-db
+    environment:
+      POSTGRES_DB: mechtech
+      POSTGRES_USER: mechtech
+      POSTGRES_PASSWORD: mechtech
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
