@@ -59,8 +59,21 @@ public class LlmDiagnosisProvider implements DiagnosisProvider {
 
     @Override
     public DiagnosisSuggestion suggest(DiagnosisRequest request, List<Part> catalog) {
+        return ask(buildUserPrompt(request, catalog), catalog);
+    }
+
+    /** Специализацията е от обучения модел - причините и частите трябва да са за нея, а не за друга система. */
+    public DiagnosisSuggestion suggest(DiagnosisRequest request, List<Part> catalog, SpecializationPrediction prediction) {
+        Specialization s = prediction.specialization();
+        String prompt = buildUserPrompt(request, catalog)
+                + "\n\nСпециализацията вече е определена: " + s.name() + " (" + s.getLabel() + ")."
+                + " Предложи причини, части и съвет само за тази система на автомобила.";
+        return ask(prompt, catalog).withPrediction(prediction);
+    }
+
+    private DiagnosisSuggestion ask(String userPrompt, List<Part> catalog) {
         long start = System.currentTimeMillis();
-        String content = client.chat(SYSTEM_PROMPT, buildUserPrompt(request, catalog));
+        String content = client.chat(SYSTEM_PROMPT, userPrompt);
         LlmAnswer answer = parse(content);
 
         List<String> causes = answer.causes() == null ? List.of() : answer.causes().stream()

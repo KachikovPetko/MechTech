@@ -11,6 +11,7 @@ import static bg.tuvarna.mechtech.TestData.part;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -43,6 +44,19 @@ class LlmDiagnosisProviderTest {
         assertThat(s.parts().getFirst().partId()).isEqualTo(1L);
         assertThat(s.parts().get(1).inCatalog()).isFalse();
         assertThat(s.modelName()).isEqualTo("llama3.1:8b");
+    }
+
+    @Test
+    void knownSpecializationGoesInPromptAndCannotBeChangedByLlm() {
+        when(client.chat(anyString(), contains("ELECTRICAL (Електрика и електроника)"))).thenReturn(
+                "{\"causes\":[\"Изгорял бушон\"],\"specialization\":\"BRAKES\",\"priority\":\"HIGH\"}");
+
+        DiagnosisSuggestion s = provider.suggest(request, List.of(),
+                new SpecializationPrediction(Specialization.ELECTRICAL, 0.75, "v1"));
+
+        assertThat(s.causes()).containsExactly("Изгорял бушон");
+        assertThat(s.specialization()).isEqualTo(Specialization.ELECTRICAL);
+        assertThat(s.classifierVersion()).isEqualTo("v1");
     }
 
     @Test

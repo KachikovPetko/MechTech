@@ -94,10 +94,11 @@ public class DiagnosisAssistantService {
         DiagnosisSuggestion result;
         if (props.enabled()) {
             try {
-                result = llmProvider.suggest(request, catalog);
-                if (prediction.available() && prediction.confidence() >= classifierProps.minConfidence()) {
-                    result = result.withPrediction(prediction);
-                }
+                boolean confident = prediction.available()
+                        && prediction.confidence() >= classifierProps.minConfidence();
+                result = confident
+                        ? llmProvider.suggest(request, catalog, prediction)
+                        : llmProvider.suggest(request, catalog);
             } catch (Exception ex) {
                 log.warn("AI моделът не отговори ({}), минавам на резервния режим: {}",
                         props.model(), ex.getMessage());

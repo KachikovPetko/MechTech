@@ -112,7 +112,7 @@ public class KeywordDiagnosisProvider implements DiagnosisProvider {
 
         return new DiagnosisSuggestion(causes, specialization, priorityFor(text), hours,
                 PartMatcher.match(parts, catalog),
-                "Предложението е по ключови думи - провери с реален преглед.",
+                "Причините са типични за тази специализация - провери с реален преглед.",
                 "fallback", "keywords", System.currentTimeMillis() - start);
     }
 

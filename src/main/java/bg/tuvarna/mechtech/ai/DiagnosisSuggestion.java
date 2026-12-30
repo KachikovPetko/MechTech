@@ -89,7 +89,7 @@ public record DiagnosisSuggestion(List<String> causes,
         if (advice != null && !advice.isBlank()) {
             sb.append("Съвет: ").append(advice).append('\n');
         }
-        sb.append("(").append(fromLlm() ? modelName : "резервен режим по ключови думи")
+        sb.append("(").append(fromLlm() ? modelName : "резервен режим")
                 .append(", ").append(durationMs).append(" ms)");
         return sb.toString();
     }

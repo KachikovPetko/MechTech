@@ -38,8 +38,10 @@ class DiagnosisAssistantServiceTest {
     }
 
     private void llmAnswers(Specialization specialization) {
-        when(llm.suggest(any(), any())).thenReturn(new DiagnosisSuggestion(List.of("Причина"), specialization,
-                Priority.HIGH, null, List.of(), "Съвет", "llm", "llama3.1:8b", 10));
+        DiagnosisSuggestion answer = new DiagnosisSuggestion(List.of("Причина"), specialization,
+                Priority.HIGH, null, List.of(), "Съвет", "llm", "llama3.1:8b", 10);
+        when(llm.suggest(any(), any())).thenReturn(answer);
+        when(llm.suggest(any(), any(), any())).thenAnswer(call -> answer.withPrediction(call.getArgument(2)));
     }
 
     @Test
@@ -69,8 +71,8 @@ class DiagnosisAssistantServiceTest {
 
     @Test
     void withoutLlmClassifierReplacesKeywords() {
-        when(llm.suggest(any(), any())).thenThrow(new ResourceAccessException("Connection refused"));
-        predicts(new SpecializationPrediction(Specialization.SUSPENSION, 0.4, "v1"));
+        when(llm.suggest(any(), any(), any())).thenThrow(new ResourceAccessException("Connection refused"));
+        predicts(new SpecializationPrediction(Specialization.SUSPENSION, 0.6, "v1"));
 
         DiagnosisSuggestion s = service(true).suggest(request);
 

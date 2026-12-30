@@ -12,6 +12,8 @@
 - Thymeleaf за графичния интерфейс
 - Log4j2 за логове и регистриране на събития
 - JUnit 5, Mockito, Testcontainers
+- Python 3.12, scikit-learn, Flask - обучен модел за специализацията ([ai-service](ai-service/README.md))
+- GitHub Actions - тестове, обучение на модела и E2E проверка
 
 ## Стартиране локално
 
@@ -20,6 +22,8 @@
 ```powershell
 docker compose up -d
 ```
+
+Това пуска базата (порт 5544) и Python услугата с обучения модел (порт 8000).
 
 ```powershell
 .\mvnw.cmd spring-boot:run
@@ -31,6 +35,12 @@ docker compose up -d
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--app.demo-data=true"
+```
+
+Цялата система в Docker, без Java на компютъра:
+
+```powershell
+docker compose --profile app up -d --build
 ```
 
 Демо потребители: `reception`, `ivan`, `georgi`, `stoyan`, `dimitar` с парола `demo123`.
@@ -52,6 +62,21 @@ docker compose up -d
 | Unit (JUnit 5 + Mockito) | `service`, `ai`, `model` | разпределяне по специализация/натоварване, права за статусите, сметката, склад, AI парсване и резервен режим |
 | Интеграционни (Testcontainers) | `integration` | целия процес поръчка → работа → приключване → известия → справки, просрочени поръчки, оптимистично заключване |
 | Функционални (MockMvc) | `functional` | вход, достъп по роли, формите, CSRF, REST API с Basic auth, грешки като JSON, Swagger |
+
+Python тестовете са описани в [ai-service/README.md](ai-service/README.md). Проверка на цялата система в отделна среда
+(порт 19001, празна база, без Llama) - същата, която пуска GitHub Actions:
+
+```powershell
+docker compose -p mechtech-ci -f docker-compose.yml -f docker-compose.ci.yml --profile app up -d --build --wait
+```
+
+```powershell
+python e2e/check.py http://127.0.0.1:19001
+```
+
+```powershell
+docker compose -p mechtech-ci -f docker-compose.yml -f docker-compose.ci.yml --profile app down -v
+```
 
 ## REST API и документация
 
@@ -81,11 +106,17 @@ API-то е под `/api/**` и приема HTTP Basic (потребител и
 curl.exe -u admin:admin123 "http://localhost:8080/api/reports/revenue?from=2026-11-01&to=2026-11-30"
 ```
 
-## AI асистент за диагностика (Llama)
+## AI асистент за диагностика
 
 Рецепционистът/механикът описва проблема, а асистентът предлага вероятни причини,
 нужна специализация (ползва се за автоматичното разпределяне), приоритет, очакван труд
-и части от склада. Използва се езиковият модел **Llama 3.1** през OpenAI-съвместимо API:
+и части от склада. Работят два модела:
+
+1. **Обучен модел** (scikit-learn, папка `ai-service`) определя специализацията и показва увереност и версия.
+2. **Llama 3.1** предлага причините, приоритета, труда, частите и съвета. Ако обученият модел е под 20% увереност,
+   и специализацията е от нея.
+
+Езиковият модел се ползва през OpenAI-съвместимо API:
 
 | Среда | Сървър | Настройки |
 |---|---|---|
@@ -98,10 +129,11 @@ curl.exe -u admin:admin123 "http://localhost:8080/api/reports/revenue?from=2026-
 ollama pull llama3.1:8b
 ```
 
-Ако езиковият модел не е достъпен, системата не спира - минава на резервен режим,
-който класифицира описанието по ключови думи.
+Ако някой от моделите не е достъпен, системата не спира. Без Llama причините са типичните за специализацията,
+а без обучения модел специализацията е от Llama или по ключови думи.
 
 ## Логове
 
 - `logs/mechtech.log` – общ лог на приложението
+- `/actuator/metrics/mechtech.classifier.requests` – колко пъти обученият модел е отговорил, закъснял или отказал (само за администратор)
 - `logs/events.log` – събития в системата (вход, създадени поръчки, промени на статус и т.н.)

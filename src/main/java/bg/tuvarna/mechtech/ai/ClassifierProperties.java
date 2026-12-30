@@ -15,5 +15,5 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record ClassifierProperties(@DefaultValue("true") boolean enabled,
                                    @DefaultValue("http://localhost:8000") String baseUrl,
                                    @DefaultValue("1500") int timeoutMs,
-                                   @DefaultValue("0.5") double minConfidence) {
+                                   @DefaultValue("0.2") double minConfidence) {
 }
