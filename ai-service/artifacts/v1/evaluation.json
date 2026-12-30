@@ -1,0 +1,199 @@
+{
+  "model": {
+    "ENGINE": {
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1-score": 0.875,
+      "support": 8.0
+    },
+    "TRANSMISSION": {
+      "precision": 0.7777777777777778,
+      "recall": 0.875,
+      "f1-score": 0.8235294117647058,
+      "support": 8.0
+    },
+    "ELECTRICAL": {
+      "precision": 0.6666666666666666,
+      "recall": 0.75,
+      "f1-score": 0.7058823529411765,
+      "support": 8.0
+    },
+    "BRAKES": {
+      "precision": 0.8,
+      "recall": 0.5,
+      "f1-score": 0.6153846153846154,
+      "support": 8.0
+    },
+    "SUSPENSION": {
+      "precision": 0.7,
+      "recall": 0.875,
+      "f1-score": 0.7777777777777778,
+      "support": 8.0
+    },
+    "AIR_CONDITIONING": {
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1-score": 0.9333333333333333,
+      "support": 8.0
+    },
+    "BODYWORK": {
+      "precision": 0.625,
+      "recall": 0.625,
+      "f1-score": 0.625,
+      "support": 8.0
+    },
+    "GENERAL": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 8.0
+    },
+    "accuracy": 0.796875,
+    "macro avg": {
+      "precision": 0.8055555555555556,
+      "recall": 0.796875,
+      "f1-score": 0.7944884364002012,
+      "support": 64.0
+    },
+    "weighted avg": {
+      "precision": 0.8055555555555556,
+      "recall": 0.796875,
+      "f1-score": 0.7944884364002012,
+      "support": 64.0
+    }
+  },
+  "baseline": {
+    "ENGINE": {
+      "precision": 0.5714285714285714,
+      "recall": 0.5,
+      "f1-score": 0.5333333333333333,
+      "support": 8.0
+    },
+    "TRANSMISSION": {
+      "precision": 0.5,
+      "recall": 0.125,
+      "f1-score": 0.2,
+      "support": 8.0
+    },
+    "ELECTRICAL": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1-score": 0.4,
+      "support": 8.0
+    },
+    "BRAKES": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1-score": 0.4,
+      "support": 8.0
+    },
+    "SUSPENSION": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 8.0
+    },
+    "AIR_CONDITIONING": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1-score": 0.4,
+      "support": 8.0
+    },
+    "BODYWORK": {
+      "precision": 0.8,
+      "recall": 0.5,
+      "f1-score": 0.6153846153846154,
+      "support": 8.0
+    },
+    "GENERAL": {
+      "precision": 0.1590909090909091,
+      "recall": 0.875,
+      "f1-score": 0.2692307692307692,
+      "support": 8.0
+    },
+    "accuracy": 0.34375,
+    "macro avg": {
+      "precision": 0.628814935064935,
+      "recall": 0.34375,
+      "f1-score": 0.3522435897435897,
+      "support": 64.0
+    },
+    "weighted avg": {
+      "precision": 0.628814935064935,
+      "recall": 0.34375,
+      "f1-score": 0.3522435897435897,
+      "support": 64.0
+    }
+  },
+  "crossValidationMacroF1": {
+    "mean": 0.8173,
+    "std": 0.0412
+  },
+  "errors": [
+    {
+      "id": "E001",
+      "expected": "ENGINE",
+      "predicted": "TRANSMISSION"
+    },
+    {
+      "id": "E012",
+      "expected": "TRANSMISSION",
+      "predicted": "SUSPENSION"
+    },
+    {
+      "id": "E019",
+      "expected": "ELECTRICAL",
+      "predicted": "BODYWORK"
+    },
+    {
+      "id": "E024",
+      "expected": "ELECTRICAL",
+      "predicted": "BODYWORK"
+    },
+    {
+      "id": "E028",
+      "expected": "BRAKES",
+      "predicted": "TRANSMISSION"
+    },
+    {
+      "id": "E029",
+      "expected": "BRAKES",
+      "predicted": "BODYWORK"
+    },
+    {
+      "id": "E031",
+      "expected": "BRAKES",
+      "predicted": "ELECTRICAL"
+    },
+    {
+      "id": "E032",
+      "expected": "BRAKES",
+      "predicted": "ENGINE"
+    },
+    {
+      "id": "E039",
+      "expected": "SUSPENSION",
+      "predicted": "BRAKES"
+    },
+    {
+      "id": "E047",
+      "expected": "AIR_CONDITIONING",
+      "predicted": "ELECTRICAL"
+    },
+    {
+      "id": "E051",
+      "expected": "BODYWORK",
+      "predicted": "SUSPENSION"
+    },
+    {
+      "id": "E052",
+      "expected": "BODYWORK",
+      "predicted": "ELECTRICAL"
+    },
+    {
+      "id": "E055",
+      "expected": "BODYWORK",
+      "predicted": "SUSPENSION"
+    }
+  ]
+}

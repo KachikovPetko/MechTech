@@ -1,0 +1,31 @@
+{
+  "modelVersion": "v2",
+  "features": "combined",
+  "trainedAt": "2026-12-30T13:55:17+00:00",
+  "codeCommit": "fe26c9faf75e80272bf14662352d852201f0cc39",
+  "python": "3.12.10",
+  "scikitLearn": "1.10.0",
+  "labels": [
+    "ENGINE",
+    "TRANSMISSION",
+    "ELECTRICAL",
+    "BRAKES",
+    "SUSPENSION",
+    "AIR_CONDITIONING",
+    "BODYWORK",
+    "GENERAL"
+  ],
+  "trainRows": 504,
+  "evaluationRows": 64,
+  "trainSha256": "b9a5f3c577741bd37fabb1ec36d846e20abafe45eb824df3f1bed2ee6569726f",
+  "evaluationSha256": "5758cf7f106eb659b05a8f70756b111c092d8587ab152a72f78e003bdf844852",
+  "lockSha256": "8b9e439392db5e5e605c47c600633eaca5a65728e93c7ecb8bb8801c273ad455",
+  "artifactSha256": "265f670f8d7ef75283db26ce890867e98ae61d72fedf542f8075b99e5f14e92f",
+  "artifactBytes": 604607,
+  "latencyMs": {
+    "p50": 1.999,
+    "p95": 2.331,
+    "max": 3.178
+  },
+  "report": "evaluation.json"
+}

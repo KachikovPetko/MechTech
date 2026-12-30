@@ -137,13 +137,18 @@ def train(version, features, data_dir, output_dir):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", required=True)
     parser.add_argument("--features", choices=FEATURES, default="char")
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts")
     args = parser.parse_args()
-    result = train(args.version, args.features, args.data, args.output)
+    try:
+        result = train(args.version, args.features, args.data, args.output)
+    except (OSError, ValueError) as error:
+        print("BLOCK:", error, file=sys.stderr)
+        sys.exit(1)
     print(f"{args.version} ({args.features})")
     print(f"  правила  macro-F1: {result['baseline']['macro avg']['f1-score']:.3f}")
     print(f"  модел    macro-F1: {result['model']['macro avg']['f1-score']:.3f}")
