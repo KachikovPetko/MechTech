@@ -37,17 +37,19 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--app.demo-data=true"
 ```
 
+Ако базата вече има записи, примерните данни се добавят веднъж с `--app.demo-data-append=true` след горния аргумент.
+
 Цялата система в Docker, без Java на компютъра:
 
 ```powershell
 docker compose --profile app up -d --build
 ```
 
-Демо потребители: `reception`, `ivan`, `georgi`, `stoyan`, `dimitar` с парола `demo123`.
+Демо потребители: `reception`, `ivan`, `georgi`, `stoyan`, `kalin`, `dimitar` с парола `demo123`.
 
 ## Онлайн версия
 
-Как се качва безплатно (Render + Neon + Groq) - стъпка по стъпка в [DEPLOY.md](DEPLOY.md).
+Как се качва във Vercel (с база в Neon и AI през Groq) - стъпка по стъпка в [DEPLOY.md](DEPLOY.md).
 
 ## Тестове
 
