@@ -49,6 +49,8 @@ docker compose --profile app up -d --build
 
 ## Онлайн версия
 
+https://mechtech-chi.vercel.app
+
 Как се качва във Vercel (с база в Neon и AI през Groq) - стъпка по стъпка в [DEPLOY.md](DEPLOY.md).
 
 ## Тестове

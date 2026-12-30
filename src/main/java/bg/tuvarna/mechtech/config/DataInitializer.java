@@ -22,21 +22,31 @@ public class DataInitializer implements ApplicationRunner {
 
     private final UserService userService;
     private final EventLogService eventLog;
+    private final StartupLock lock;
     private final String adminUsername;
     private final String adminPassword;
 
     public DataInitializer(UserService userService,
                            EventLogService eventLog,
+                           StartupLock lock,
                            @Value("${app.admin.username}") String adminUsername,
                            @Value("${app.admin.password}") String adminPassword) {
         this.userService = userService;
         this.eventLog = eventLog;
+        this.lock = lock;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        if (userService.adminExists()) {
+            return;
+        }
+        lock.run(this::createAdminIfMissing);
+    }
+
+    private void createAdminIfMissing() {
         if (userService.adminExists()) {
             return;
         }

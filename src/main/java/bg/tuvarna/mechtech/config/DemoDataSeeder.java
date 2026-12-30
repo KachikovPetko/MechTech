@@ -20,7 +20,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -50,7 +49,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     private final OrderService orderService;
     private final OrderWorkService workService;
     private final JdbcTemplate jdbc;
-    private final TransactionTemplate tx;
+    private final StartupLock lock;
     private final EntityManager em;
     private final String demoPassword;
     private final boolean append;
@@ -59,10 +58,10 @@ public class DemoDataSeeder implements ApplicationRunner {
                           PartRepository partRepository, UserService userService,
                           CustomerService customerService, CarService carService, InventoryService inventory,
                           OrderService orderService, OrderWorkService workService, JdbcTemplate jdbc,
-                          TransactionTemplate tx, EntityManager em,
+                          StartupLock lock, EntityManager em,
                           @Value("${app.demo-password:demo123}") String demoPassword,
                           @Value("${app.demo-data-append:false}") boolean append) {
-        this.tx = tx;
+        this.lock = lock;
         this.em = em;
         this.customerRepository = customerRepository;
         this.userRepository = userRepository;
@@ -80,20 +79,28 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (partRepository.existsByPartNumberIgnoreCase(MARKER_PART) || (customerRepository.count() > 0 && !append)) {
+        if (!needed()) {
             return;
         }
-        log.info("Зареждам демо данни...");
         try {
             // всичко в една транзакция - ако нещо се счупи, базата остава празна
-            tx.executeWithoutResult(status -> seed());
-            log.info("Демо данните са заредени. Вход: reception / ivan / georgi с парола от DEMO_PASSWORD");
+            lock.run(() -> {
+                if (needed()) { // друго копие може да ги е заредило, докато това е чакало
+                    log.info("Зареждам демо данни...");
+                    seed();
+                    log.info("Демо данните са заредени. Вход: reception / ivan / georgi с парола от DEMO_PASSWORD");
+                }
+            });
         } catch (RuntimeException ex) {
             // демо данните не са задължителни - приложението продължава да работи
             log.error("Демо данните не можаха да се заредят: {}", ex.getMessage(), ex);
         } finally {
             SecurityContextHolder.clearContext();
         }
+    }
+
+    private boolean needed() {
+        return !partRepository.existsByPartNumberIgnoreCase(MARKER_PART) && (customerRepository.count() == 0 || append);
     }
 
     private void loginAs(String username, Role role) {

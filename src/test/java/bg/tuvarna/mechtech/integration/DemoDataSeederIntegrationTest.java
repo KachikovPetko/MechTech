@@ -7,10 +7,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.DefaultApplicationArguments;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Демо данните минават през истинските услуги, така че трябва да спазват правилата на системата. */
+@ExtendWith(OutputCaptureExtension.class)
 class DemoDataSeederIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired AutowireCapableBeanFactory beans;
@@ -41,6 +48,17 @@ class DemoDataSeederIntegrationTest extends AbstractIntegrationTest {
         long orders = count("repair_order");
         seed();
         assertThat(count("repair_order")).isEqualTo(orders);
+    }
+
+    /** Открито при качването във Vercel: няколко копия тръгват едновременно върху празна база. */
+    @Test
+    void copiesStartedTogetherLoadTheDataOnce(CapturedOutput output) {
+        CompletableFuture.allOf(Stream.generate(() -> CompletableFuture.runAsync(this::seed)).limit(4)
+                .toArray(CompletableFuture[]::new)).join();
+
+        assertThat(count("customer")).isEqualTo(9);
+        assertThat(count("repair_order")).isEqualTo(18);
+        assertThat(output).doesNotContain("не можаха да се заредят");
     }
 
     private void seed() {
