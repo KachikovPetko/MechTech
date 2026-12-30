@@ -17,6 +17,7 @@ import java.util.TimeZone;
  */
 @SpringBootTest(properties = {
         "app.scheduling.enabled=false",
+        "app.demo-data-append=true",
         "app.ai.enabled=false",
         "app.ai.classifier.enabled=false",
         "app.admin.password=admin123"
