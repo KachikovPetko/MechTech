@@ -64,14 +64,14 @@
                 <tr><th>#</th><th>Приета</th><th>Автомобил</th><th>Клиент</th><th>Механик</th><th>Статус</th><th class="text-end">Сума</th></tr>
                 </thead>
                 <tbody>
-                <tr th:each="o : ${orders}">
+                <tr th:each="o : ${orders}" th:attr="data-href=@{/orders/{id}(id=${o.id})}">
                     <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.id}"></a></td>
                     <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy')}"></td>
-                    <td th:text="${o.car.licensePlate} + ' ' + ${o.car.make} + ' ' + ${o.car.model}"></td>
+                    <td><span th:replace="~{fragments/order :: plate(${o.car.licensePlate})}"></span> <span th:text="${o.car.make} + ' ' + ${o.car.model}"></span></td>
                     <td th:text="${o.car.owner.fullName}"></td>
                     <td th:text="${o.mechanic != null} ? ${o.mechanic.user.fullName} : '-'"></td>
                     <td><span th:replace="~{fragments/order :: status(${o.status})}"></span></td>
-                    <td class="text-end" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)} + ' лв'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)} + ' €'"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7" class="text-center text-muted py-3">Няма поръчки</td></tr>
                 </tbody>

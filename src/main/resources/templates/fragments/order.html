@@ -4,5 +4,31 @@
 <!-- малки фрагменти за статус и приоритет на поръчка -->
 <span th:fragment="status(s)" class="badge" th:classappend="'badge-status-' + ${s}" th:text="${s.label}">Статус</span>
 <span th:fragment="priority(p)" class="badge" th:classappend="'badge-priority-' + ${p}" th:text="${p.label}">Приоритет</span>
+
+<!-- регистрационен номер като истинска табела -->
+<span th:fragment="plate(n)" class="plate" th:text="${n}">B1234AB</span>
+
+<!-- докъде е стигнала поръчката; при "чака части" третата стъпка свети в червено -->
+<ol th:fragment="track(s)" class="track"
+    th:with="n=${s.name()}, step=${n == 'NEW' ? 0 : (n == 'ASSIGNED' ? 1 : (n == 'COMPLETED' ? 3 : (n == 'DELIVERED' ? 4 : 2)))}"
+    th:classappend="${n == 'WAITING_PARTS'} ? 'is-blocked'" th:style="'--step:' + ${step}">
+    <li th:each="label, i : ${ {'Приета', 'Разпределена', (n == 'WAITING_PARTS' ? 'Чака части' : 'В ремонт'), 'Готова', 'Предадена'} }"
+        th:classappend="${i.index < step} ? 'done' : (${i.index == step} ? 'now' : '')"
+        th:attr="aria-current=${i.index == step ? 'step' : null}"><span th:text="${label}">Стъпка</span></li>
+</ol>
+
+<!-- уред за натоварване на механик -->
+<div th:fragment="gauge(percent, text)" class="gauge" role="img"
+     th:attr="aria-label=${'Натоварване ' + text}"
+     th:classappend="${percent >= 100} ? 'is-full' : (${percent >= 70} ? 'is-high' : '')"
+     th:style="'--load:' + ${percent > 100 ? 100 : percent}">
+    <svg viewBox="0 0 120 66" aria-hidden="true">
+        <path class="gauge-scale" d="M12 60 A48 48 0 0 1 108 60" pathLength="100"/>
+        <path class="gauge-value" d="M12 60 A48 48 0 0 1 108 60" pathLength="100"/>
+        <path class="gauge-needle" d="M57.5 60 L60 22 L62.5 60 Z"/>
+        <circle class="gauge-hub" cx="60" cy="60" r="5"/>
+    </svg>
+    <strong th:text="${text}">1 / 3</strong>
+</div>
 </body>
 </html>

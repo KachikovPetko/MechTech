@@ -39,7 +39,7 @@
                     <li class="list-group-item d-flex justify-content-between align-items-center"
                         th:each="car : ${customer.cars}">
                         <div>
-                            <strong th:text="${car.licensePlate}">В1234АВ</strong>
+                            <span th:replace="~{fragments/order :: plate(${car.licensePlate})}"></span>
                             <span th:text="${car.make} + ' ' + ${car.model}">VW Golf</span>
                             <span class="text-muted" th:if="${car.productionYear}" th:text="'(' + ${car.productionYear} + ')'"></span>
                         </div>

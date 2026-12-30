@@ -1,6 +1,7 @@
 package bg.tuvarna.mechtech.functional;
 
 import bg.tuvarna.mechtech.AbstractIntegrationTest;
+import bg.tuvarna.mechtech.model.enums.OrderStatus;
 import bg.tuvarna.mechtech.model.enums.Role;
 import bg.tuvarna.mechtech.model.enums.Specialization;
 import bg.tuvarna.mechtech.repository.CustomerRepository;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 
@@ -148,6 +150,52 @@ class WebAndApiFunctionalTest extends AbstractIntegrationTest {
                     .andExpect(redirectedUrl("/admin/users"));
             mvc.perform(get("/mechanics").with(user("admin").roles("ADMIN")))
                     .andExpect(content().string(containsString("Петко")));
+        }
+    }
+
+    @Nested
+    class Pages {
+
+        @Test
+        void navigationDependsOnRoleAndMarksCurrentSection() throws Exception {
+            String admin = html("/customers", "admin", "ADMIN");
+            assertThat(StringUtils.countOccurrencesOf(admin, "class=\"dropdown-item")).isEqualTo(5);
+            assertThat(admin).contains("class=\"nav-link dropdown-toggle active\"")
+                    .contains("class=\"dropdown-item active\" href=\"/customers\"");
+
+            String reception = html("/orders", "maria", "RECEPTIONIST");
+            assertThat(StringUtils.countOccurrencesOf(reception, "class=\"dropdown-item")).isEqualTo(3);
+            assertThat(reception).contains("class=\"nav-link active\" href=\"/orders\"").doesNotContain("/admin/users");
+
+            String mechanic = html("/mechanics/me", "ivan", "MECHANIC");
+            assertThat(mechanic).doesNotContain("dropdown-item")
+                    .contains("class=\"nav-link active\" href=\"/mechanics/me\"");
+        }
+
+        @Test
+        void orderPageShowsEuroAndProgressForEveryStatus() throws Exception {
+            jdbc.update("INSERT INTO customer (id, first_name, last_name, phone) VALUES (1, 'Петър', 'Петров', '0888123456')");
+            jdbc.update("INSERT INTO car (id, owner_id, license_plate, make, model) VALUES (1, 1, 'B1234AB', 'VW', 'Golf')");
+            jdbc.update("""
+                    INSERT INTO repair_order (id, car_id, mileage, problem_description, priority, status, required_specialization, due_date, total_amount)
+                    VALUES (1, 1, 1000, 'Скърцат спирачки', 'NORMAL', 'NEW', 'BRAKES', now(), 43.72)
+                    """);
+            for (OrderStatus s : OrderStatus.values()) {
+                jdbc.update("UPDATE repair_order SET status = ? WHERE id = 1", s.name());
+                String page = html("/orders/1", "maria", "RECEPTIONIST");
+                assertThat(StringUtils.countOccurrencesOf(page, "aria-current=\"step\"")).as(s.name())
+                        .isEqualTo(s == OrderStatus.CANCELLED ? 0 : 1);
+                assertThat(page).containsPattern("43[.,]72 €");
+            }
+            for (String page : new String[]{"/", "/orders", "/cars", "/cars/1", "/customers/1", "/mechanics", "/parts",
+                    "/reports/orders", "/reports/car-history?carId=1", "/reports/parts", "/reports/revenue"}) {
+                assertThat(html(page, "maria", "RECEPTIONIST")).as(page).doesNotContain(" лв");
+            }
+        }
+
+        private String html(String page, String username, String role) throws Exception {
+            return mvc.perform(get(page).with(user(username).roles(role))).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
         }
     }
 

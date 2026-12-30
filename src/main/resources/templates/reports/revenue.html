@@ -26,25 +26,25 @@
         <div class="col-6 col-md-3">
             <div class="card stat-card shadow-sm"><div class="card-body">
                 <div class="text-muted small">Приходи от труд</div>
-                <div class="stat-value" th:text="${#numbers.formatDecimal(summary.labor, 1, 2)}">0</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(summary.labor, 1, 2)} + ' €'">0</div>
             </div></div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card stat-card shadow-sm"><div class="card-body">
                 <div class="text-muted small">Приходи от части</div>
-                <div class="stat-value" th:text="${#numbers.formatDecimal(summary.parts, 1, 2)}">0</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(summary.parts, 1, 2)} + ' €'">0</div>
             </div></div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card stat-card shadow-sm border-success"><div class="card-body">
-                <div class="text-muted small">Общо (ср. <span th:text="${#numbers.formatDecimal(summary.averagePerOrder(), 1, 2)}"></span> на поръчка)</div>
-                <div class="stat-value text-success" th:text="${#numbers.formatDecimal(summary.total, 1, 2)}">0</div>
+            <div class="card stat-card shadow-sm"><div class="card-body">
+                <div class="text-muted small">Общо (ср. <span th:text="${#numbers.formatDecimal(summary.averagePerOrder(), 1, 2)}"></span> € на поръчка)</div>
+                <div class="stat-value text-success" th:text="${#numbers.formatDecimal(summary.total, 1, 2)} + ' €'">0</div>
             </div></div>
         </div>
     </div>
 
     <div class="card shadow-sm mb-3">
-        <div class="card-header">Приходи по дни (лв)</div>
+        <div class="card-header">Приходи по дни (€)</div>
         <div class="card-body">
             <canvas id="revenueChart" height="90"></canvas>
             <p th:if="${#lists.isEmpty(daily)}" class="text-muted text-center mb-0">Няма приключени поръчки в периода</p>
@@ -65,7 +65,7 @@
                     <td th:text="${m.specialization.label}"></td>
                     <td class="text-end" th:text="${m.completedOrders}"></td>
                     <td class="text-end" th:text="${m.hours}"></td>
-                    <td class="text-end" th:text="${#numbers.formatDecimal(m.laborRevenue, 1, 2)} + ' лв'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(m.laborRevenue, 1, 2)} + ' €'"></td>
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <div class="progress flex-grow-1" style="height: 8px">
@@ -90,16 +90,18 @@
     const labor = /*[[${chartLabor}]]*/ [];
     const parts = /*[[${chartParts}]]*/ [];
     if (labels.length && window.Chart) {
+        Chart.defaults.font.family = "'Sofia Sans', sans-serif";
+        Chart.defaults.color = '#4a555f';
         new Chart(document.getElementById('revenueChart'), {
             type: 'bar',
             data: {
                 labels: labels,
                 datasets: [
-                    {label: 'Труд', data: labor, backgroundColor: '#0d6efd'},
-                    {label: 'Части', data: parts, backgroundColor: '#fd7e14'}
+                    {label: 'Труд', data: labor, backgroundColor: '#2b6a9b', maxBarThickness: 48},
+                    {label: 'Части', data: parts, backgroundColor: '#e59a17', maxBarThickness: 48}
                 ]
             },
-            options: {responsive: true, scales: {x: {stacked: true}, y: {stacked: true, beginAtZero: true}}}
+            options: {responsive: true, scales: {x: {stacked: true}, y: {stacked: true, beginAtZero: true, ticks: {callback: v => v + ' €'}}}}
         });
     }
 </script>

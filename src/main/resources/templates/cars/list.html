@@ -33,8 +33,8 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="car : ${cars}">
-                    <td><strong th:text="${car.licensePlate}"></strong></td>
+                <tr th:each="car : ${cars}" th:attr="data-href=@{/cars/{id}(id=${car.id})}">
+                    <td><span th:replace="~{fragments/order :: plate(${car.licensePlate})}"></span></td>
                     <td th:text="${car.make} + ' ' + ${car.model}"></td>
                     <td th:text="${car.productionYear} ?: '-'"></td>
                     <td th:text="${car.currentMileage != null} ? ${#numbers.formatInteger(car.currentMileage, 1, 'WHITESPACE')} + ' км' : '-'"></td>

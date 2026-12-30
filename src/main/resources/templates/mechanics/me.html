@@ -18,14 +18,12 @@
 
             <dl class="row mb-0">
                 <dt class="col-sm-5">Часова ставка</dt>
-                <dd class="col-sm-7" th:text="${#numbers.formatDecimal(p.hourlyRate, 1, 2)} + ' лв/ч'"></dd>
+                <dd class="col-sm-7" th:text="${#numbers.formatDecimal(p.hourlyRate, 1, 2)} + ' €/ч'"></dd>
                 <dt class="col-sm-5">Активни поръчки</dt>
                 <dd class="col-sm-7" th:text="${workload.activeOrders} + ' от максимум ' + ${p.maxActiveOrders}"></dd>
                 <dt class="col-sm-5">Натоварване</dt>
                 <dd class="col-sm-7">
-                    <div class="progress" style="height: 10px">
-                        <div class="progress-bar" th:style="'width:' + ${workload.loadPercent()} + '%'"></div>
-                    </div>
+                    <div th:replace="~{fragments/order :: gauge(${workload.loadPercent()}, ${workload.activeOrders + ' / ' + p.maxActiveOrders})}"></div>
                 </dd>
             </dl>
         </div>

@@ -39,7 +39,7 @@
                               th:errorclass="is-invalid"
                               placeholder="Какво казва клиентът - звуци, светнали лампи, кога се проявява..."></textarea>
                     <div class="invalid-feedback" th:errors="*{problemDescription}"></div>
-                    <button type="button" id="aiButton" class="btn btn-sm mt-2 text-white" style="background:#6f42c1">
+                    <button type="button" id="aiButton" class="btn btn-sm mt-2 btn-ai">
                         <i class="bi bi-stars"></i> AI предложение
                     </button>
                     <span id="aiSpinner" class="spinner-border spinner-border-sm text-secondary ms-2 d-none"></span>
@@ -112,6 +112,7 @@
         const spinner = document.getElementById('aiSpinner');
         const button = document.getElementById('aiButton');
         spinner.classList.remove('d-none'); button.disabled = true;
+        document.body.classList.add('is-busy');
         try {
             const csrfHeader = document.querySelector('meta[name=_csrf_header]').content;
             const csrfToken = document.querySelector('meta[name=_csrf]').content;
@@ -145,6 +146,7 @@
             alert('AI асистентът не отговори: ' + e.message);
         } finally {
             spinner.classList.add('d-none'); button.disabled = false;
+            document.body.classList.remove('is-busy');
         }
     });
 </script>

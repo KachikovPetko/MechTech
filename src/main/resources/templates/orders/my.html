@@ -21,10 +21,10 @@
     <div class="row g-3">
         <div class="col-md-6 col-lg-4" th:each="o : ${orders}">
             <a th:href="@{/orders/{id}(id=${o.id})}" class="card h-100 shadow-sm text-decoration-none text-reset"
-               th:classappend="${o.overdue} ? 'border-danger'">
+               th:classappend="${o.overdue} ? 'is-late'">
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
-                        <strong>#<span th:text="${o.id}"></span> <span th:text="${o.car.licensePlate}"></span></strong>
+                        <strong>#<span th:text="${o.id}"></span> <span th:replace="~{fragments/order :: plate(${o.car.licensePlate})}"></span></strong>
                         <span th:replace="~{fragments/order :: priority(${o.priority})}"></span>
                     </div>
                     <div class="small text-muted mb-2" th:text="${o.car.make} + ' ' + ${o.car.model}"></div>

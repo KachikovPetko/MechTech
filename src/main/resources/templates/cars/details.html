@@ -11,7 +11,7 @@
     <div class="page-header">
         <h1>
             <i class="bi bi-car-front"></i>
-            <span th:text="${car.licensePlate}">В1234АВ</span>
+            <span th:replace="~{fragments/order :: plate(${car.licensePlate})}"></span>
             <small class="text-muted fs-5" th:text="${car.make} + ' ' + ${car.model}"></small>
         </h1>
         <div class="d-flex gap-2" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
@@ -64,7 +64,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="o : ${history}">
+                        <tr th:each="o : ${history}" th:attr="data-href=@{/orders/{id}(id=${o.id})}">
                             <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="${o.id}"></a></td>
                             <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy')}"></td>
                             <td class="text-nowrap" th:text="${#numbers.formatInteger(o.mileage, 1, 'WHITESPACE')} + ' км'"></td>
@@ -73,7 +73,7 @@
                                 <div class="text-muted" th:if="${o.diagnosis}" th:text="${#strings.abbreviate(o.diagnosis, 80)}"></div>
                             </td>
                             <td><span th:replace="~{fragments/order :: status(${o.status})}"></span></td>
-                            <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)} + ' лв'"></td>
+                            <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(o.totalAmount, 1, 2)} + ' €'"></td>
                         </tr>
                         </tbody>
                     </table>

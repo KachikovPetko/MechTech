@@ -24,6 +24,10 @@
         </div>
     </div>
 
+    <th:block th:if="${order.status.name() != 'CANCELLED'}">
+        <ol th:replace="~{fragments/order :: track(${order.status})}"></ol>
+    </th:block>
+
     <div class="row g-3">
         <!-- лява колона: данни за поръчката -->
         <div class="col-lg-8">
@@ -39,7 +43,7 @@
                     <span><i class="bi bi-stars"></i> AI асистент за диагностика</span>
                     <form th:if="${!order.status.final}" th:action="@{/orders/{id}/ai(id=${order.id})}" method="post" class="m-0"
                           onsubmit="this.querySelector('button').disabled = true; this.querySelector('.spinner-border').classList.remove('d-none')">
-                        <button type="submit" class="btn btn-sm text-white" style="background:#6f42c1">
+                        <button type="submit" class="btn btn-sm btn-ai">
                             <span class="spinner-border spinner-border-sm d-none"></span>
                             <span th:text="${order.aiSuggestion} == null ? 'Генерирай предложение' : 'Генерирай наново'">Генерирай</span>
                         </button>
@@ -92,7 +96,7 @@
                             <td class="small" th:text="${l.mechanic != null} ? ${l.mechanic.user.fullName} : '-'"></td>
                             <td class="text-end" th:text="${l.hours}"></td>
                             <td class="text-end" th:text="${#numbers.formatDecimal(l.hourlyRate, 1, 2)}"></td>
-                            <td class="text-end" th:text="${#numbers.formatDecimal(l.total, 1, 2)} + ' лв'"></td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(l.total, 1, 2)} + ' €'"></td>
                             <td th:if="${canEdit}" class="text-end">
                                 <form th:action="@{/orders/{id}/labor/{lid}/delete(id=${order.id}, lid=${l.id})}" method="post" class="m-0">
                                     <button class="btn btn-sm btn-link text-danger p-0" type="submit" title="Изтрий"><i class="bi bi-x-lg"></i></button>
@@ -141,7 +145,7 @@
                             <td><code th:text="${p.part.partNumber}"></code> <span th:text="${p.part.name}"></span></td>
                             <td class="text-end" th:text="${p.quantity}"></td>
                             <td class="text-end" th:text="${#numbers.formatDecimal(p.unitPrice, 1, 2)}"></td>
-                            <td class="text-end" th:text="${#numbers.formatDecimal(p.total, 1, 2)} + ' лв'"></td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(p.total, 1, 2)} + ' €'"></td>
                             <td th:if="${canEdit}" class="text-end">
                                 <form th:action="@{/orders/{id}/parts/{pid}/return(id=${order.id}, pid=${p.id})}" method="post" class="m-0">
                                     <button class="btn btn-sm btn-link text-danger p-0" type="submit" title="Върни в склада">
@@ -161,7 +165,7 @@
                             <select name="partId" class="form-select form-select-sm" required>
                                 <option value="">Избери част от склада...</option>
                                 <option th:each="p : ${parts}" th:value="${p.id}"
-                                        th:text="${p.partNumber} + ' - ' + ${p.name} + ' | ' + ${#numbers.formatDecimal(p.unitPrice, 1, 2)} + ' лв | налични: ' + ${p.quantityInStock}"></option>
+                                        th:text="${p.partNumber} + ' - ' + ${p.name} + ' | ' + ${#numbers.formatDecimal(p.unitPrice, 1, 2)} + ' € | налични: ' + ${p.quantityInStock}"></option>
                             </select>
                         </div>
                         <div class="col-md-2">
@@ -177,23 +181,23 @@
 
         <!-- дясна колона -->
         <div class="col-lg-4">
-            <div class="card shadow-sm mb-3 border-success">
-                <div class="card-header bg-success-subtle">Дължима сума</div>
+            <div class="card shadow-sm mb-3 bill">
+                <div class="card-header">Дължима сума</div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between"><span>Труд</span>
-                        <span th:text="${#numbers.formatDecimal(order.laborTotal, 1, 2)} + ' лв'"></span></div>
+                        <span th:text="${#numbers.formatDecimal(order.laborTotal, 1, 2)} + ' €'"></span></div>
                     <div class="d-flex justify-content-between"><span>Части</span>
-                        <span th:text="${#numbers.formatDecimal(order.partsTotal, 1, 2)} + ' лв'"></span></div>
+                        <span th:text="${#numbers.formatDecimal(order.partsTotal, 1, 2)} + ' €'"></span></div>
                     <hr class="my-2">
                     <div class="d-flex justify-content-between fs-5 fw-bold"><span>Общо</span>
-                        <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)} + ' лв'"></span></div>
+                        <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)} + ' €'"></span></div>
                 </div>
             </div>
 
             <div class="card shadow-sm mb-3">
                 <div class="card-header">Автомобил и клиент</div>
                 <div class="card-body small">
-                    <a th:href="@{/cars/{id}(id=${order.car.id})}" class="fw-bold fs-6" th:text="${order.car.licensePlate}"></a>
+                    <a th:href="@{/cars/{id}(id=${order.car.id})}" class="d-inline-block mb-1 fs-6"><span th:replace="~{fragments/order :: plate(${order.car.licensePlate})}"></span></a>
                     <div th:text="${order.car.make} + ' ' + ${order.car.model}"></div>
                     <div class="text-muted">Пробег при приемане:
                         <span th:text="${#numbers.formatInteger(order.mileage, 1, 'WHITESPACE')} + ' км'"></span></div>
