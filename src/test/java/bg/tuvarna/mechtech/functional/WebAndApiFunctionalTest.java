@@ -79,6 +79,16 @@ class WebAndApiFunctionalTest extends AbstractIntegrationTest {
         }
 
         @Test
+        void sessionIsKeptInTheDatabase() throws Exception {
+            var cookie = mvc.perform(formLogin().user("maria").password("secret1"))
+                    .andReturn().getResponse().getCookie("SESSION");
+            assertThat(cookie).isNotNull();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM spring_session WHERE principal_name = 'maria'", Long.class))
+                    .isPositive();
+            mvc.perform(get("/orders").cookie(cookie)).andExpect(status().isOk());
+        }
+
+        @Test
         void wrongPasswordIsRejected() throws Exception {
             mvc.perform(formLogin().user("maria").password("wrong"))
                     .andExpect(unauthenticated())

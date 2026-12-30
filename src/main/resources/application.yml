@@ -17,6 +17,9 @@ spring:
     locations: classpath:db/migration
   thymeleaf:
     cache: false
+  session:
+    jdbc:
+      initialize-schema: never   # таблиците са във Flyway (V5)
 
 server:
   port: ${PORT:8080}
@@ -34,6 +37,7 @@ app:
   # демо данни (служители, клиенти, склад, поръчки) - само ако базата е празна
   demo-data: ${DEMO_DATA:false}
   demo-password: ${DEMO_PASSWORD:demo123}
+  demo-data-append: ${DEMO_DATA_APPEND:false}   # true = добавя ги веднъж и към база с данни
   overdue-check:
     initial-delay-ms: 30000
     interval-ms: 300000
