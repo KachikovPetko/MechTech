@@ -123,7 +123,7 @@ curl.exe -u admin:admin123 "http://localhost:8080/api/reports/revenue?from=2026-
 | Среда | Сървър | Настройки |
 |---|---|---|
 | Локално | [Ollama](https://ollama.com) | по подразбиране: `http://localhost:11434/v1`, модел `llama3.1:8b` |
-| Онлайн | [Groq](https://console.groq.com) (безплатен ключ) | `AI_BASE_URL=https://api.groq.com/openai/v1`, `AI_API_KEY=...`, `AI_MODEL=llama-3.1-8b-instant` |
+| Онлайн | [Groq](https://console.groq.com) (безплатен ключ) | `AI_BASE_URL=https://api.groq.com/openai/v1`, `AI_API_KEY=...`, `AI_MODEL=openai/gpt-oss-20b` |
 
 Локално:
 

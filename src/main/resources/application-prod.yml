@@ -28,7 +28,7 @@ app:
     password: ${ADMIN_PASSWORD}
   ai:
     base-url: ${AI_BASE_URL:https://api.groq.com/openai/v1}
-    model: ${AI_MODEL:llama-3.1-8b-instant}
+    model: ${AI_MODEL:openai/gpt-oss-20b}   # Llama в Groq вече е само за фирмени клиенти
     timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
     classifier:
       enabled: ${AI_CLASSIFIER_ENABLED:false}   # Python услугата не е качена онлайн
