@@ -16,12 +16,20 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 RUN useradd --system --create-home mechtech
-COPY --from=build /app/target/mechtech.jar app.jar
+COPY --from=build /app/target/mechtech.jar mechtech.jar
+# разархивиран jar + готов архив на класовете (CDS) - приложението тръгва около два пъти по-бързо.
+# Пробното стартиране спира преди връзка с базата, затова тук няма нужда от нея.
+RUN java -Djarmode=tools -jar mechtech.jar extract --destination app && rm mechtech.jar \
+    && java -XX:ArchiveClassesAtExit=app/app.jsa -XX:+UseSerialGC -Dspring.context.exit=onRefresh -jar app/mechtech.jar \
+        --spring.flyway.enabled=false --spring.jpa.hibernate.ddl-auto=none \
+        --spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
+        --spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
+    && test -s app/app.jsa && rm -rf logs
 RUN mkdir -p /app/logs && chown -R mechtech /app
 USER mechtech
 
 ENV SPRING_PROFILES_ACTIVE=prod \
-    JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC"
+    JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java -XX:SharedArchiveFile=app/app.jsa $JAVA_OPTS -jar app/mechtech.jar"]
