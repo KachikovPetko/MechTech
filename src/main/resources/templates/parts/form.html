@@ -31,7 +31,7 @@
                     <input th:field="*{manufacturer}" class="form-control" placeholder="Bosch, ATE...">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Продажна цена (лв) *</label>
+                    <label class="form-label">Продажна цена (€) *</label>
                     <input type="number" step="0.01" min="0" th:field="*{unitPrice}" class="form-control" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{unitPrice}"></div>
                 </div>

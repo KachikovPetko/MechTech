@@ -80,7 +80,7 @@ public class OrderWorkService {
         order.addLaborEntry(entry);
         startIfAssigned(order);
 
-        eventLog.log("LABOR_ADDED", "#" + orderId + " " + hours + "ч x " + mechanic.getHourlyRate() + " лв");
+        eventLog.log("LABOR_ADDED", "#" + orderId + " " + hours + "ч x " + mechanic.getHourlyRate() + " €");
     }
 
     @Transactional

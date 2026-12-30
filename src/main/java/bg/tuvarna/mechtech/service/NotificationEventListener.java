@@ -50,7 +50,7 @@ public class NotificationEventListener {
         RepairOrder order = orderRepository.findDetailsById(event.orderId()).orElseThrow();
         var owner = order.getCar().getOwner();
         String message = String.format("Ремонтът по поръчка #%d е приключен - %s е готов за получаване. "
-                        + "Клиент: %s, тел. %s. Сума: %.2f лв.",
+                        + "Клиент: %s, тел. %s. Сума: %.2f €.",
                 order.getId(), order.getCar().getDisplayName(), owner.getFullName(), owner.getPhone(),
                 order.getTotalAmount());
         notifications.notifyRole(Role.RECEPTIONIST, NotificationType.ORDER_COMPLETED, message, order, null);

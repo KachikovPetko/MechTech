@@ -45,7 +45,7 @@
                     <td><code th:text="${d.part.partNumber}"></code> <span th:text="${d.part.name}"></span></td>
                     <td class="text-end" th:text="${d.quantity}"></td>
                     <td class="text-end" th:text="${#numbers.formatDecimal(d.unitCost, 1, 2)}"></td>
-                    <td class="text-end" th:text="${#numbers.formatDecimal(d.unitCost * d.quantity, 1, 2)} + ' лв'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(d.unitCost * d.quantity, 1, 2)} + ' €'"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(deliveries)}">
                     <td colspan="6" class="text-center text-muted py-4">Няма доставки за периода</td>

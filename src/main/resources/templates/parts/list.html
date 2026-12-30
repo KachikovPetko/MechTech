@@ -50,7 +50,7 @@
                     <td><code th:text="${p.partNumber}"></code></td>
                     <td th:text="${p.name}"></td>
                     <td th:text="${p.manufacturer} ?: '-'"></td>
-                    <td class="text-end" th:text="${#numbers.formatDecimal(p.unitPrice, 1, 2)} + ' лв'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(p.unitPrice, 1, 2)} + ' €'"></td>
                     <td class="text-end fw-bold">
                         <span th:text="${p.quantityInStock}"></span>
                         <i th:if="${p.lowStock}" class="bi bi-exclamation-triangle-fill text-danger" title="Ниска наличност"></i>

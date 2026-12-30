@@ -48,7 +48,7 @@
                     <tr th:each="c : ${consumption}">
                         <td th:text="${c.name}"></td>
                         <td class="text-end" th:text="${c.quantity}"></td>
-                        <td class="text-end" th:text="${#numbers.formatDecimal(c.revenue, 1, 2)} + ' лв'"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(c.revenue, 1, 2)} + ' €'"></td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(consumption)}"><td colspan="3" class="text-muted text-center">Няма разход</td></tr>
                     </tbody>
@@ -64,7 +64,7 @@
                     <tr th:each="r : ${received}">
                         <td th:text="${r.name}"></td>
                         <td class="text-end" th:text="${r.quantity}"></td>
-                        <td class="text-end" th:text="${#numbers.formatDecimal(r.cost, 1, 2)} + ' лв'"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(r.cost, 1, 2)} + ' €'"></td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(received)}"><td colspan="3" class="text-muted text-center">Няма доставки</td></tr>
                     </tbody>

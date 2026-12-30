@@ -90,34 +90,34 @@ public class DemoDataSeeder implements ApplicationRunner {
     private void seed() {
         loginAs("admin", Role.ADMIN);
         staff("reception", "Мария Иванова", Role.RECEPTIONIST, null, null);
-        staff("ivan", "Иван Петров", Role.MECHANIC, Specialization.BRAKES, "45");
-        staff("georgi", "Георги Димитров", Role.MECHANIC, Specialization.ENGINE, "55");
-        staff("stoyan", "Стоян Колев", Role.MECHANIC, Specialization.ELECTRICAL, "50");
-        staff("dimitar", "Димитър Николов", Role.MECHANIC, Specialization.GENERAL, "40");
+        staff("ivan", "Иван Петров", Role.MECHANIC, Specialization.BRAKES, "23");
+        staff("georgi", "Георги Димитров", Role.MECHANIC, Specialization.ENGINE, "28");
+        staff("stoyan", "Стоян Колев", Role.MECHANIC, Specialization.ELECTRICAL, "26");
+        staff("dimitar", "Димитър Николов", Role.MECHANIC, Specialization.GENERAL, "20");
 
         loginAs("reception", Role.RECEPTIONIST);
         Supplier inter = supplier("Интер Карс Варна", "052 600 600");
         Supplier auto = supplier("Ауто Партс ООД", "0888 111 222");
 
-        Part pads = part("BP-1001", "Спирачни накладки предни", "Bosch", "85.50", 2);
-        Part discs = part("BD-2001", "Спирачни дискове предни (к-т)", "Brembo", "180.00", 1);
-        Part oilFilter = part("OF-3001", "Маслен филтър", "Mann", "18.90", 3);
-        Part oil = part("EO-3002", "Двигателно масло 5W-30 (5 л)", "Castrol", "89.00", 2);
-        Part plugs = part("SP-4001", "Запалителна свещ", "NGK", "14.50", 4);
-        Part battery = part("BT-5001", "Акумулатор 74Ah", "Varta", "245.00", 1);
-        Part bulb = part("LB-5002", "Крушка H7", "Philips", "12.00", 4);
-        Part shock = part("SA-6001", "Амортисьор преден", "Sachs", "135.00", 1);
-        Part cabin = part("CF-7001", "Филтър купе", "Mann", "24.00", 2);
+        Part pads = part("BP-1001", "Спирачни накладки предни", "Bosch", "43.70", 2);
+        Part discs = part("BD-2001", "Спирачни дискове предни (к-т)", "Brembo", "92.00", 1);
+        Part oilFilter = part("OF-3001", "Маслен филтър", "Mann", "9.70", 3);
+        Part oil = part("EO-3002", "Двигателно масло 5W-30 (5 л)", "Castrol", "45.50", 2);
+        Part plugs = part("SP-4001", "Запалителна свещ", "NGK", "7.40", 4);
+        Part battery = part("BT-5001", "Акумулатор 74Ah", "Varta", "125.00", 1);
+        Part bulb = part("LB-5002", "Крушка H7", "Philips", "6.10", 4);
+        Part shock = part("SA-6001", "Амортисьор преден", "Sachs", "69.00", 1);
+        Part cabin = part("CF-7001", "Филтър купе", "Mann", "12.30", 2);
 
-        deliver(inter, pads, 6, "52");
-        deliver(inter, discs, 2, "110");
-        deliver(auto, oilFilter, 10, "9.50");
-        deliver(auto, oil, 6, "55");
-        deliver(inter, plugs, 12, "7");
-        deliver(auto, battery, 2, "170");
-        deliver(auto, bulb, 10, "5");
-        deliver(inter, shock, 2, "80");
-        deliver(auto, cabin, 1, "12");
+        deliver(inter, pads, 6, "26.60");
+        deliver(inter, discs, 2, "56.20");
+        deliver(auto, oilFilter, 10, "4.90");
+        deliver(auto, oil, 6, "28.10");
+        deliver(inter, plugs, 12, "3.60");
+        deliver(auto, battery, 2, "87.00");
+        deliver(auto, bulb, 10, "2.60");
+        deliver(inter, shock, 2, "40.90");
+        deliver(auto, cabin, 1, "6.10");
 
         Car golf = car(customer("Петър", "Стоянов", "0888 123 456"), "В 1234 АВ", "Volkswagen", "Golf 6", 2010, "1.6 TDI", 200_000);
         Car octavia = car(customer("Елена", "Георгиева", "0899 765 432"), "В 5678 ВН", "Skoda", "Octavia", 2016, "1.4 TSI", 145_000);
