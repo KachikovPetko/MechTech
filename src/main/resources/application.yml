@@ -23,6 +23,9 @@ spring:
 
 server:
   port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,text/javascript,application/javascript,application/json,image/svg+xml,model/gltf-binary,application/octet-stream
 
 management:
   endpoints:

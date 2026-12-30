@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(${order.car.make + ' ' + order.car.model})}"></th:block>
+</head>
+<body class="owner-page">
+<header class="owner-top"><span class="rail-brand"><i class="bi bi-car-front-fill"></i><span>MechTech</span></span>
+    <span class="text-muted">Проследяване на ремонта</span></header>
+
+<main class="container py-4 with-side">
+    <div class="side-main">
+        <div class="page-header">
+            <div>
+                <h1 th:text="${order.car.make} + ' ' + ${order.car.model}">Toyota Corolla</h1>
+                <p class="page-sub"><span th:replace="~{fragments/order :: plate(${order.car.licensePlate})}"></span>
+                    <span th:replace="~{fragments/order :: status(${order.status})}"></span></p>
+            </div>
+        </div>
+        <div class="car-panel">
+            <div th:replace="~{fragments/layout :: car(${view})}"></div>
+            <div th:replace="~{fragments/layout :: carTools}"></div>
+        </div>
+        <th:block th:if="${order.status.name() != 'CANCELLED'}">
+            <ol th:replace="~{fragments/order :: track(${order.status})}"></ol>
+        </th:block>
+    </div>
+
+    <aside class="side">
+        <h2 th:text="${view.fixed} ? 'Какво е ремонтирано' : 'Къде е проблемът'">Къде е проблемът</h2>
+        <ul class="zone-list" th:classappend="${view.fixed} ? 'is-fixed'">
+            <li th:each="z : ${view.named()}" th:text="${z.label()}" th:data-zone="${z.codes()}"></li>
+            <li th:if="${view.zones.isEmpty()}" class="is-none">Още уточняваме коя част е</li>
+        </ul>
+        <h2>Вашето описание</h2>
+        <p th:text="${order.problemDescription}"></p>
+        <h2>Какво открихме</h2>
+        <p th:text="${order.diagnosis} ?: 'Прегледът още не е приключил.'"></p>
+        <dl class="pairs">
+            <th:block th:unless="${order.status.final}"><dt>Очаквана готовност</dt>
+                <dd th:text="${#temporals.format(order.dueDate, 'dd.MM.yyyy HH:mm')}"></dd></th:block>
+            <th:block th:if="${view.fixed}"><dt>Крайна сума</dt>
+                <dd class="sum" th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)} + ' €'"></dd></th:block>
+        </dl>
+    </aside>
+</main>
+
+<th:block th:replace="~{fragments/layout :: carScripts}"></th:block>
+</body>
+</html>

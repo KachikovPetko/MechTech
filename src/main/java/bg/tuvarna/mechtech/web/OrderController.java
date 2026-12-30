@@ -180,7 +180,7 @@ public class OrderController {
 
     /** Механикът вижда само поръчките, които са му разпределени. */
     private void checkCanView(RepairOrder order, AppUser user) {
-        if (user.getRole() == Role.MECHANIC && !orderService.isAssignedMechanic(order, user)) {
+        if (!orderService.canView(order, user)) {
             throw new AccessDeniedException("Поръчката не е твоя");
         }
     }

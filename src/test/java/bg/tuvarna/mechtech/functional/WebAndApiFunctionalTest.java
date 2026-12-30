@@ -168,18 +168,18 @@ class WebAndApiFunctionalTest extends AbstractIntegrationTest {
 
         @Test
         void navigationDependsOnRoleAndMarksCurrentSection() throws Exception {
+            // разделите в "Още" + изходът от профилното меню
             String admin = html("/customers", "admin", "ADMIN");
-            assertThat(StringUtils.countOccurrencesOf(admin, "class=\"dropdown-item")).isEqualTo(5);
-            assertThat(admin).contains("class=\"nav-link dropdown-toggle active\"")
-                    .contains("class=\"dropdown-item active\" href=\"/customers\"");
+            assertThat(StringUtils.countOccurrencesOf(admin, "class=\"dropdown-item")).isEqualTo(6);
+            assertThat(admin).contains("class=\"dropdown-item active\" href=\"/customers\"");
 
             String reception = html("/orders", "maria", "RECEPTIONIST");
-            assertThat(StringUtils.countOccurrencesOf(reception, "class=\"dropdown-item")).isEqualTo(3);
-            assertThat(reception).contains("class=\"nav-link active\" href=\"/orders\"").doesNotContain("/admin/users");
+            assertThat(StringUtils.countOccurrencesOf(reception, "class=\"dropdown-item")).isEqualTo(4);
+            assertThat(reception).contains("class=\"rail-link active\" href=\"/orders\"").doesNotContain("/admin/users");
 
             String mechanic = html("/mechanics/me", "ivan", "MECHANIC");
-            assertThat(mechanic).doesNotContain("dropdown-item")
-                    .contains("class=\"nav-link active\" href=\"/mechanics/me\"");
+            assertThat(StringUtils.countOccurrencesOf(mechanic, "class=\"dropdown-item")).isEqualTo(1);
+            assertThat(mechanic).contains("class=\"rail-link active\" href=\"/mechanics/me\"").doesNotContain("href=\"/reports\"");
         }
 
         @Test
@@ -206,6 +206,96 @@ class WebAndApiFunctionalTest extends AbstractIntegrationTest {
         private String html(String page, String username, String role) throws Exception {
             return mvc.perform(get(page).with(user(username).roles(role))).andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
+        }
+    }
+
+    @Nested
+    class CarIn3d {
+
+        private static final String TOKEN = "11111111-2222-4333-8444-555555555555";
+
+        @BeforeEach
+        void brakesOrderOfIvan() {
+            jdbc.update("INSERT INTO customer (id, first_name, last_name, phone) VALUES (1, 'Петър', 'Собствеников', '0888123456')");
+            jdbc.update("INSERT INTO car (id, owner_id, license_plate, make, model) VALUES (1, 1, 'B1234AB', 'VW', 'Tiguan')");
+            jdbc.update("""
+                    INSERT INTO repair_order (id, car_id, mechanic_id, mileage, problem_description, priority, status,
+                                              required_specialization, due_date, total_amount, track_token)
+                    VALUES (1, 1, (SELECT m.id FROM mechanic_profile m JOIN app_user u ON u.id = m.user_id WHERE u.username = 'ivan'),
+                            1000, 'Стърже отзад при спиране', 'NORMAL', 'IN_PROGRESS', 'BRAKES', now(), 43.72, ?::uuid)
+                    """, TOKEN);
+        }
+
+        @Test
+        void staffSeesTheProblemPartsOnTheRightShape() throws Exception {
+            mvc.perform(get("/orders/1/car").with(user("maria").roles("RECEPTIONIST"))).andExpect(status().isOk())
+                    .andExpect(content().string(containsString("data-zones=\"BRAKE_RL,BRAKE_RR\"")))
+                    .andExpect(content().string(containsString("/models/suv.glb")))
+                    .andExpect(content().string(containsString("/track/" + TOKEN)));
+            mvc.perform(get("/models/suv.glb")).andExpect(status().isOk());
+        }
+
+        @Test
+        void mechanicOpensAndMarksOnlyOwnOrders() throws Exception {
+            userService.createStaff(staff("gosho", Role.MECHANIC, Specialization.ENGINE));
+            mvc.perform(get("/orders/1/car").with(user("ivan").roles("MECHANIC"))).andExpect(status().isOk())
+                    .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/track/"))));
+            mvc.perform(get("/orders/1/car").with(user("gosho").roles("MECHANIC"))).andExpect(status().isForbidden());
+            mvc.perform(post("/orders/1/zones").with(user("gosho").roles("MECHANIC")).with(csrf()).param("zones", "ROOF"))
+                    .andExpect(status().isForbidden());
+            assertThat(savedZones()).isNull();
+        }
+
+        @Test
+        void partsAreMarkedByHandAndCanGoBackToAutomatic() throws Exception {
+            mark("zones", "WHEEL_FL", "STEERING");
+            assertThat(savedZones().split(",")).containsExactlyInAnyOrder("WHEEL_FL", "STEERING");
+            mark("other");          // нищо не е отметнато
+            assertThat(savedZones()).isEmpty();
+            mark("auto", "true");
+            assertThat(savedZones()).isNull();
+        }
+
+        @Test
+        void finishedOrderCannotBeMarked() throws Exception {
+            jdbc.update("UPDATE repair_order SET status = 'DELIVERED' WHERE id = 1");
+            mark("zones", "WHEEL_FL");
+            assertThat(savedZones()).isNull();
+        }
+
+        @Test
+        void ownerFollowsTheRepairWithoutLoginOrPersonalData() throws Exception {
+            mvc.perform(get("/track/" + TOKEN)).andExpect(status().isOk())
+                    .andExpect(header().string("Referrer-Policy", "no-referrer"))
+                    .andExpect(header().string("X-Robots-Tag", containsString("noindex")))
+                    .andExpect(content().string(containsString("Задни спирачки")))
+                    .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Собствеников"))))
+                    .andExpect(content().string(org.hamcrest.Matchers.not(containsString("0888123456"))));
+        }
+
+        @Test
+        void ownerLinkFailsForWrongTokenAndAMonthAfterDelivery() throws Exception {
+            mvc.perform(get("/track/99999999-2222-4333-8444-555555555555")).andExpect(status().isNotFound());
+            jdbc.update("UPDATE repair_order SET status = 'DELIVERED', delivered_at = now() - interval '29 days' WHERE id = 1");
+            mvc.perform(get("/track/" + TOKEN)).andExpect(status().isOk());
+            jdbc.update("UPDATE repair_order SET delivered_at = now() - interval '31 days' WHERE id = 1");
+            mvc.perform(get("/track/" + TOKEN)).andExpect(status().isNotFound());
+        }
+
+        @Test
+        void dashboardShowsTheChosenOrder() throws Exception {
+            mvc.perform(get("/").param("order", "1").with(user("maria").roles("RECEPTIONIST"))).andExpect(status().isOk())
+                    .andExpect(content().string(containsString("data-zones=\"BRAKE_RL,BRAKE_RR\"")));
+        }
+
+        private void mark(String name, String... values) throws Exception {
+            mvc.perform(post("/orders/1/zones").with(user("ivan").roles("MECHANIC")).with(csrf())
+                            .param(name, values.length == 0 ? new String[]{""} : values))
+                    .andExpect(redirectedUrl("/orders/1/car"));
+        }
+
+        private String savedZones() {
+            return jdbc.queryForObject("SELECT problem_zones FROM repair_order WHERE id = 1", String.class);
         }
     }
 

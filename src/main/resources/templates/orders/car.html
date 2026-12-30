@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${order.car.make + ' ' + order.car.model + ' в 3D'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4 with-side">
+    <div class="side-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-header">
+            <div>
+                <h1 th:text="${order.car.make} + ' ' + ${order.car.model}">Toyota Corolla</h1>
+                <p class="page-sub"><span th:replace="~{fragments/order :: plate(${order.car.licensePlate})}"></span>
+                    <a th:href="@{/orders/{id}(id=${order.id})}">Поръчка #<span th:text="${order.id}">1</span></a>
+                    <span th:replace="~{fragments/order :: status(${order.status})}"></span></p>
+            </div>
+        </div>
+        <div class="car-panel">
+            <div th:replace="~{fragments/layout :: car(${view})}"></div>
+            <div th:replace="~{fragments/layout :: carTools}"></div>
+        </div>
+        <div class="facts">
+            <div class="fact"><i class="bi bi-chat-left-text"></i><div><h2>Оплакване</h2><p th:text="${order.problemDescription}"></p></div></div>
+            <div class="fact"><i class="bi bi-search"></i><div><h2>Диагностика</h2>
+                <p th:text="${order.diagnosis} ?: 'Още няма въведена диагностика.'"></p></div></div>
+        </div>
+    </div>
+
+    <aside class="side">
+        <h2 th:text="${view.fixed} ? 'Ремонтирани части' : 'Проблемни части'">Проблемни части</h2>
+        <form th:action="@{/orders/{id}/zones(id=${order.id})}" method="post" th:unless="${order.status.final}" data-car-form>
+            <p class="small text-muted" th:text="${order.problemZones == null}
+                ? 'Определени са по описанието. Ако не са точни, цъкни върху частта в модела или я отметни тук.'
+                : 'Посочени са от сервиза. Цъкни върху частта в модела или я отметни тук.'"></p>
+            <details th:each="g : ${zoneGroups}" class="zone-group" th:open="${openGroups.contains(g.key)}">
+                <summary th:text="${g.key.label}">Група</summary>
+                <label th:each="z : ${g.value}" class="zone">
+                    <input type="checkbox" name="zones" th:value="${z.name()}" th:checked="${view.zones.contains(z)}">
+                    <span th:text="${z.label}">Част</span>
+                </label>
+            </details>
+            <div class="d-grid gap-2 mt-3">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Запази частите</button>
+                <button type="submit" name="auto" value="true" class="btn btn-outline-secondary" th:if="${order.problemZones != null}">Определи ги по описанието</button>
+            </div>
+        </form>
+        <ul class="zone-list" th:if="${order.status.final}" th:classappend="${view.fixed} ? 'is-fixed'">
+            <li th:each="z : ${view.named()}" th:text="${z.label()}" th:data-zone="${z.codes()}"></li>
+            <li th:if="${view.zones.isEmpty()}" class="is-none">Няма посочени части</li>
+        </ul>
+
+        <div class="owner-link" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <h2>За собственика</h2>
+            <p class="small text-muted">С този линк клиентът вижда колата си и докъде е стигнал ремонтът, без вход.
+                Изпрати го само на него - всеки, който го има, може да отвори страницата.</p>
+            <div class="input-group">
+                <input type="text" class="form-control" readonly th:value="@{/track/{t}(t=${order.trackToken})}" data-full-url id="ownerLink" aria-label="Линк за собственика">
+                <button type="button" class="btn btn-outline-secondary" data-copy="#ownerLink"><i class="bi bi-copy"></i> <span>Копирай</span></button>
+            </div>
+            <a th:href="@{/track/{t}(t=${order.trackToken})}" target="_blank" class="d-inline-block mt-2">Виж страницата на клиента</a>
+        </div>
+    </aside>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<th:block th:replace="~{fragments/layout :: carScripts}"></th:block>
+</body>
+</html>
