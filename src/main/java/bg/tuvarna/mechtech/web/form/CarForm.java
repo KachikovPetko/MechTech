@@ -1,5 +1,6 @@
 package bg.tuvarna.mechtech.web.form;
 
+import bg.tuvarna.mechtech.model.enums.BodyStyle;
 import jakarta.validation.constraints.*;
 
 public class CarForm {
@@ -29,6 +30,9 @@ public class CarForm {
     @PositiveOrZero(message = "Пробегът не може да е отрицателен")
     private Integer currentMileage;
 
+    /** Празно - познава се по марката и модела. */
+    private BodyStyle bodyStyle;
+
     public String getLicensePlate() { return licensePlate; }
     public void setLicensePlate(String licensePlate) { this.licensePlate = licensePlate; }
     public String getVin() { return vin; }
@@ -41,6 +45,8 @@ public class CarForm {
     public void setProductionYear(Integer productionYear) { this.productionYear = productionYear; }
     public String getEngineType() { return engineType; }
     public void setEngineType(String engineType) { this.engineType = engineType; }
+    public BodyStyle getBodyStyle() { return bodyStyle; }
+    public void setBodyStyle(BodyStyle bodyStyle) { this.bodyStyle = bodyStyle; }
     public Integer getCurrentMileage() { return currentMileage; }
     public void setCurrentMileage(Integer currentMileage) { this.currentMileage = currentMileage; }
 }

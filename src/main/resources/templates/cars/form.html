@@ -48,11 +48,18 @@
                     <input type="number" th:field="*{productionYear}" class="form-control" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{productionYear}"></div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
+                    <label class="form-label" for="bodyStyle">Каросерия в 3D изгледа</label>
+                    <select th:field="*{bodyStyle}" class="form-select">
+                        <option value="">Автоматично</option>
+                        <option th:each="b : ${T(bg.tuvarna.mechtech.model.enums.BodyStyle).values()}" th:value="${b}" th:text="${b.label}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
                     <label class="form-label">Двигател</label>
                     <input th:field="*{engineType}" class="form-control" placeholder="1.9 TDI, бензин, хибрид...">
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label class="form-label">Пробег (км)</label>
                     <input type="number" min="0" th:field="*{currentMileage}" class="form-control" th:errorclass="is-invalid">
                     <div class="invalid-feedback" th:errors="*{currentMileage}"></div>

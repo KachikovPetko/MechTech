@@ -6,6 +6,7 @@ import bg.tuvarna.mechtech.model.AppUser;
 import bg.tuvarna.mechtech.model.Car;
 import bg.tuvarna.mechtech.model.MechanicProfile;
 import bg.tuvarna.mechtech.model.RepairOrder;
+import bg.tuvarna.mechtech.model.enums.CarZone;
 import bg.tuvarna.mechtech.model.enums.OrderStatus;
 import bg.tuvarna.mechtech.model.enums.Role;
 import bg.tuvarna.mechtech.repository.OrderSpecifications;
@@ -24,12 +25,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 /** Бизнес логика за ремонтните поръчки. */
 @Service
 public class OrderService {
+
+    static final int OWNER_LINK_DAYS = 30;
 
     private final RepairOrderRepository orderRepository;
     private final CarService carService;
@@ -85,6 +92,38 @@ public class OrderService {
     @Transactional(readOnly = true)
     public List<RepairOrder> activeOrdersOfMechanic(Long mechanicId) {
         return orderRepository.findByMechanicAndStatuses(mechanicId, OrderStatus.active());
+    }
+
+    /** Поръчките, които още са в сервиза (и готовите, които чакат да бъдат взети). */
+    @Transactional(readOnly = true)
+    public List<RepairOrder> openOrders() {
+        Set<OrderStatus> open = EnumSet.of(OrderStatus.NEW, OrderStatus.COMPLETED);
+        open.addAll(OrderStatus.active());
+        return orderRepository.findByStatuses(open);
+    }
+
+    /** Личният линк на собственика; спира да работи месец след като колата е взета. */
+    @Transactional(readOnly = true)
+    public RepairOrder findForOwner(UUID token) {
+        return orderRepository.findByTrackToken(token)
+                .filter(o -> o.getDeliveredAt() == null || o.getDeliveredAt().isAfter(LocalDateTime.now(clock).minusDays(OWNER_LINK_DAYS)))
+                .orElseThrow(() -> new NotFoundException("Няма ремонт с този линк или линкът вече не е активен"));
+    }
+
+    /** Механикът вижда само поръчките, които са му разпределени. */
+    public boolean canView(RepairOrder order, AppUser user) {
+        return user.getRole() != Role.MECHANIC || isAssignedMechanic(order, user);
+    }
+
+    /** Посочва проблемните части в 3D изгледа; null - пак да се определят автоматично. */
+    @Transactional
+    public void markProblemZones(Long orderId, Collection<CarZone> zones) {
+        RepairOrder order = getForUpdate(orderId);
+        if (order.getStatus().isFinal()) {
+            throw new BusinessException("Поръчката е приключена и частите не могат да се променят");
+        }
+        order.setProblemZones(zones);
+        eventLog.log("ORDER_ZONES", "#" + orderId + " " + (zones == null ? "автоматично" : zones));
     }
 
     // ------------------------------------------------------------------ създаване

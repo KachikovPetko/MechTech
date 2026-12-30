@@ -1,5 +1,6 @@
 package bg.tuvarna.mechtech.model;
 
+import bg.tuvarna.mechtech.model.enums.CarZone;
 import bg.tuvarna.mechtech.model.enums.OrderStatus;
 import bg.tuvarna.mechtech.model.enums.Priority;
 import bg.tuvarna.mechtech.model.enums.Specialization;
@@ -8,7 +9,12 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "repair_order")
@@ -78,6 +84,14 @@ public class RepairOrder extends BaseEntity {
 
     @Column(name = "ai_suggested_at")
     private LocalDateTime aiSuggestedAt;
+
+    /** Проблемните части за 3D изгледа, със запетаи; null - определят се от описанието, празно - няма. */
+    @Column(name = "problem_zones", length = 500)
+    private String problemZones;
+
+    /** Случаен код в личния линк, с който собственикът следи ремонта без вход. */
+    @Column(name = "track_token", nullable = false, updatable = false, unique = true)
+    private UUID trackToken = UUID.randomUUID();
 
     /** Флаг, за да не пращаме известие за просрочване повече от веднъж. */
     @Column(name = "overdue_notified", nullable = false)
@@ -157,6 +171,18 @@ public class RepairOrder extends BaseEntity {
     public void setAiSuggestion(String aiSuggestion) { this.aiSuggestion = aiSuggestion; }
     public LocalDateTime getAiSuggestedAt() { return aiSuggestedAt; }
     public void setAiSuggestedAt(LocalDateTime aiSuggestedAt) { this.aiSuggestedAt = aiSuggestedAt; }
+    public UUID getTrackToken() { return trackToken; }
+    public Set<CarZone> getProblemZones() {
+        if (problemZones == null) return null;
+        Set<CarZone> zones = EnumSet.noneOf(CarZone.class);
+        for (String name : problemZones.split(",")) {
+            if (!name.isBlank()) zones.add(CarZone.valueOf(name));
+        }
+        return zones;
+    }
+    public void setProblemZones(Collection<CarZone> zones) {
+        problemZones = zones == null ? null : zones.stream().map(Enum::name).collect(Collectors.joining(","));
+    }
     public boolean isOverdueNotified() { return overdueNotified; }
     public void setOverdueNotified(boolean overdueNotified) { this.overdueNotified = overdueNotified; }
     public Long getVersion() { return version; }

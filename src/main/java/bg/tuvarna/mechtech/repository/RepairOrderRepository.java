@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface RepairOrderRepository extends JpaRepository<RepairOrder, Long>, JpaSpecificationExecutor<RepairOrder> {
 
@@ -32,6 +33,18 @@ public interface RepairOrderRepository extends JpaRepository<RepairOrder, Long>,
             where o.id = :id
             """)
     Optional<RepairOrder> findDetailsById(Long id);
+
+    @Query("select o from RepairOrder o join fetch o.car where o.trackToken = :token")
+    Optional<RepairOrder> findByTrackToken(UUID token);
+
+    /** Всички незавършени поръчки, най-спешните по срок са първи. */
+    @Query("""
+            select o from RepairOrder o join fetch o.car c join fetch c.owner
+            left join fetch o.mechanic m left join fetch m.user
+            where o.status in :statuses
+            order by o.dueDate
+            """)
+    List<RepairOrder> findByStatuses(Collection<OrderStatus> statuses);
 
     @Query("""
             select o from RepairOrder o join fetch o.car c join fetch c.owner

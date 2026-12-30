@@ -86,6 +86,7 @@ public class CarService {
         form.setProductionYear(car.getProductionYear());
         form.setEngineType(car.getEngineType());
         form.setCurrentMileage(car.getCurrentMileage());
+        form.setBodyStyle(car.getBodyStyle());
         return form;
     }
 
@@ -106,5 +107,6 @@ public class CarService {
         car.setProductionYear(form.getProductionYear());
         car.setEngineType(form.getEngineType() == null || form.getEngineType().isBlank() ? null : form.getEngineType().trim());
         car.setCurrentMileage(form.getCurrentMileage());
+        car.setBodyStyle(form.getBodyStyle());
     }
 }

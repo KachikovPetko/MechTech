@@ -1,5 +1,6 @@
 package bg.tuvarna.mechtech.model;
 
+import bg.tuvarna.mechtech.model.enums.BodyStyle;
 import jakarta.persistence.*;
 
 @Entity
@@ -32,6 +33,16 @@ public class Car extends BaseEntity {
     @Column(name = "current_mileage")
     private Integer currentMileage;
 
+    /** Избран на ръка вид каросерия; null - познава се по марката и модела. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "body_style", length = 20)
+    private BodyStyle bodyStyle;
+
+    /** Каросерията за 3D изгледа. */
+    public BodyStyle getShape() {
+        return bodyStyle != null ? bodyStyle : BodyStyle.guess(make, model);
+    }
+
     public String getDisplayName() {
         return make + " " + model + " (" + licensePlate + ")";
     }
@@ -50,6 +61,8 @@ public class Car extends BaseEntity {
     public void setProductionYear(Integer productionYear) { this.productionYear = productionYear; }
     public String getEngineType() { return engineType; }
     public void setEngineType(String engineType) { this.engineType = engineType; }
+    public BodyStyle getBodyStyle() { return bodyStyle; }
+    public void setBodyStyle(BodyStyle bodyStyle) { this.bodyStyle = bodyStyle; }
     public Integer getCurrentMileage() { return currentMileage; }
     public void setCurrentMileage(Integer currentMileage) { this.currentMileage = currentMileage; }
 }
