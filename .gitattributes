@@ -1,2 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# контролните суми на модела зависят от точните байтове - без смяна на краищата на редовете
+ai-service/** text=auto eol=lf
+ai-service/artifacts/** -text

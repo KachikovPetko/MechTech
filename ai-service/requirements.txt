@@ -1,0 +1,7 @@
+# преките зависимости; точните версии на всичко са в requirements.lock.txt
+pandas
+scikit-learn
+joblib
+flask
+waitress
+pytest
