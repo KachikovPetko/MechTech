@@ -1,0 +1,24 @@
+# Отделна среда за E2E теста - други портове, без постоянна база и без Llama:
+#   docker compose -p mechtech-ci -f docker-compose.yml -f docker-compose.ci.yml --profile app up -d --build --wait
+services:
+  postgres:
+    container_name: !reset null
+    ports: !override []
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+  ai-service:
+    container_name: !reset null
+    ports: !override []
+  app:
+    container_name: !reset null
+    environment:
+      AI_ENABLED: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q UP <&3'"]
+      interval: 5s
+      timeout: 5s
+      start_period: 90s
+      retries: 12
+    ports: !override
+      - "127.0.0.1:19001:8080"

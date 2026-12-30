@@ -10,6 +10,43 @@ services:
       - "5544:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mechtech"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Обученият модел за специализацията (Python). Моделът се закача само за четене.
+  ai-service:
+    build: ./ai-service
+    container_name: mechtech-ai
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./ai-service/artifacts:/app/artifacts:ro
+
+  # По избор - цялата система в Docker, без Java на компютъра:
+  #   docker compose --profile app up -d --build
+  app:
+    build: .
+    container_name: mechtech-app
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: default
+      DB_URL: jdbc:postgresql://postgres:5432/mechtech
+      AI_BASE_URL: ${AI_BASE_URL:-http://host.docker.internal:11434/v1}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_CLASSIFIER_URL: http://ai-service:8000
+      DEMO_DATA: ${DEMO_DATA:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
 
   # По избор - ако Ollama не е инсталиран на компютъра:
   #   docker compose --profile ai up -d

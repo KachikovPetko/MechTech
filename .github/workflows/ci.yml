@@ -1,0 +1,69 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    name: Java тестове
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: chmod +x mvnw && ./mvnw -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: java-test-reports
+          path: target/surefire-reports
+
+  model:
+    name: Данни, модел и Python тестове
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ai-service/requirements.lock.txt
+      - run: python -m pip install -r requirements.lock.txt
+      - run: python -m pytest
+      # истинско обучение от нулата - ако данните или качеството се влошат, тук спира
+      - run: python train.py --version candidate --features char --output candidate
+      - run: python ml_gate.py candidate/candidate/evaluation.json
+      # активната версия в хранилището трябва да се зарежда и на Linux
+      - run: python -c "from registry import *; print(load_active(ROOT / 'artifacts')[1]['modelVersion'])"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-candidate-${{ github.sha }}
+          path: ai-service/candidate
+
+  e2e:
+    name: Цялата система в Docker
+    needs: [java, model]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE: docker compose -p mechtech-ci -f docker-compose.yml -f docker-compose.ci.yml --profile app
+    steps:
+      - uses: actions/checkout@v4
+      - run: $COMPOSE up -d --build --wait
+      - run: python3 e2e/check.py http://127.0.0.1:19001
+      - run: $COMPOSE stop ai-service && python3 e2e/check.py http://127.0.0.1:19001 --without-model
+      - if: failure()
+        run: $COMPOSE logs --tail 200
+      - if: always()
+        run: $COMPOSE down -v
