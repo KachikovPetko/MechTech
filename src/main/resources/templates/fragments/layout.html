@@ -11,80 +11,65 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" th:href="@{/css/app.css(v=2)}">
-    <meta name="theme-color" content="#262e35">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/app.css(v=3)}">
+    <meta name="theme-color" content="#ffffff">
 </head>
 
 <body>
 
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark app-nav" th:with="at=${navSection ?: ''}">
-    <div class="container">
-        <a class="navbar-brand" th:href="@{/}"><i class="bi bi-gear-wide-connected brand-gear"></i> MechTech</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                aria-controls="mainNav" aria-expanded="false" aria-label="Меню">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
-                    <a class="nav-link" th:classappend="${at == 'home'} ? 'active'" th:href="@{/}">Табло</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
-                    <a class="nav-link" th:classappend="${at == 'orders'} ? 'active'" th:href="@{/orders}">Поръчки</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('MECHANIC')">
-                    <a class="nav-link" th:classappend="${at == 'orders'} ? 'active'" th:href="@{/orders/my}">Моите поръчки</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" th:classappend="${at == 'parts' or at == 'suppliers'} ? 'active'" th:href="@{/parts}">Склад</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
-                    <a class="nav-link" th:classappend="${at == 'reports'} ? 'active'" th:href="@{/reports}">Справки</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('MECHANIC')">
-                    <a class="nav-link" th:classappend="${at == 'me'} ? 'active'" th:href="@{/mechanics/me}">Моят профил</a>
-                </li>
-                <!-- клиенти, коли, хора и API са събрани в едно меню -->
-                <li class="nav-item dropdown" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
-                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                            th:classappend="${at == 'customers' or at == 'cars' or at == 'mechanics' or at == 'admin'} ? 'active'">Управление</button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" th:classappend="${at == 'customers'} ? 'active'" th:href="@{/customers}">
-                            <i class="bi bi-person-vcard"></i> Клиенти</a></li>
-                        <li><a class="dropdown-item" th:classappend="${at == 'cars'} ? 'active'" th:href="@{/cars}">
-                            <i class="bi bi-car-front"></i> Автомобили</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" th:classappend="${at == 'mechanics'} ? 'active'" th:href="@{/mechanics}">
-                            <i class="bi bi-person-gear"></i> Механици</a></li>
-                        <li sec:authorize="hasRole('ADMIN')">
-                            <a class="dropdown-item" th:classappend="${at == 'admin'} ? 'active'" th:href="@{/admin/users}">
-                                <i class="bi bi-people"></i> Служители</a></li>
-                        <li sec:authorize="hasRole('ADMIN')"><hr class="dropdown-divider"></li>
-                        <li sec:authorize="hasRole('ADMIN')">
-                            <a class="dropdown-item" th:href="@{/swagger-ui.html}" target="_blank">
-                                <i class="bi bi-braces"></i> API документация</a></li>
-                    </ul>
-                </li>
-            </ul>
-            <div class="d-flex align-items-center gap-3 nav-user" sec:authorize="isAuthenticated()">
-                <a th:href="@{/notifications}" class="nav-bell position-relative" title="Известия" aria-label="Известия"
-                   th:classappend="${unreadNotifications != null and unreadNotifications > 0} ? 'has-unread'">
-                    <i class="bi bi-bell fs-5"></i>
-                    <span th:if="${unreadNotifications != null and unreadNotifications > 0}"
-                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                          th:text="${unreadNotifications}">0</span>
-                </a>
-                <span th:if="${currentUser != null}" class="nav-person">
-                    <span th:text="${currentUser.fullName}">Име</span>
-                    <small th:text="${currentUser.role.label}">Роля</small>
-                </span>
-                <form th:action="@{/logout}" method="post" class="m-0">
-                    <button class="btn btn-sm btn-steel-dark" type="submit"><i class="bi bi-box-arrow-right"></i> Изход</button>
-                </form>
+<nav th:fragment="navbar" class="rail" th:with="at=${navSection ?: ''}" aria-label="Основно меню">
+    <div class="rail-top">
+        <a class="rail-brand" th:href="@{/}" aria-label="MechTech - начало"><i class="bi bi-car-front-fill"></i><span>MechTech</span></a>
+        <div class="rail-user" sec:authorize="isAuthenticated()">
+            <a th:href="@{/notifications}" class="rail-bell" title="Известия"
+               th:attr="aria-label=${'Известия, непрочетени: ' + (unreadNotifications ?: 0)}"
+               th:classappend="${unreadNotifications != null and unreadNotifications > 0} ? 'has-unread'">
+                <i class="bi bi-bell"></i>
+                <span th:if="${unreadNotifications != null and unreadNotifications > 0}" class="rail-count" th:text="${unreadNotifications}">0</span>
+            </a>
+            <div class="dropdown">
+                <button class="avatar" type="button" data-bs-toggle="dropdown" aria-expanded="false" th:if="${currentUser != null}"
+                        th:attr="aria-label=${'Профил: ' + currentUser.fullName}"
+                        th:text="${#strings.substring(currentUser.fullName, 0, 1)}">П</button>
+                <div class="dropdown-menu" th:if="${currentUser != null}">
+                    <div class="px-3 py-2"><strong th:text="${currentUser.fullName}">Име</strong>
+                        <div class="small text-muted" th:text="${currentUser.role.label}">Роля</div></div>
+                    <hr class="dropdown-divider">
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-left"></i> Изход</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
+    <ul class="rail-items">
+        <li sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <a class="rail-link" th:classappend="${at == 'home'} ? 'active'" th:href="@{/}"><i class="bi bi-speedometer2"></i> Табло</a></li>
+        <li sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <a class="rail-link" th:classappend="${at == 'orders'} ? 'active'" th:href="@{/orders}"><i class="bi bi-clipboard-check"></i> Поръчки</a></li>
+        <li sec:authorize="hasRole('MECHANIC')">
+            <a class="rail-link" th:classappend="${at == 'orders'} ? 'active'" th:href="@{/orders/my}"><i class="bi bi-clipboard-check"></i> Поръчки</a></li>
+        <li><a class="rail-link" th:classappend="${at == 'parts' or at == 'suppliers'} ? 'active'" th:href="@{/parts}"><i class="bi bi-box-seam"></i> Склад</a></li>
+        <li sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <a class="rail-link" th:classappend="${at == 'reports'} ? 'active'" th:href="@{/reports}"><i class="bi bi-bar-chart"></i> Справки</a></li>
+        <li sec:authorize="hasRole('MECHANIC')">
+            <a class="rail-link" th:classappend="${at == 'me'} ? 'active'" th:href="@{/mechanics/me}"><i class="bi bi-person-gear"></i> Профил</a></li>
+        <!-- клиенти, коли, хора и API са събрани в едно меню -->
+        <li class="dropend" sec:authorize="hasAnyRole('ADMIN','RECEPTIONIST')">
+            <button class="rail-link" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                    th:classappend="${at == 'customers' or at == 'cars' or at == 'mechanics' or at == 'admin'} ? 'active'"><i class="bi bi-grid"></i> Още</button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" th:classappend="${at == 'customers'} ? 'active'" th:href="@{/customers}"><i class="bi bi-person-vcard"></i> Клиенти</a></li>
+                <li><a class="dropdown-item" th:classappend="${at == 'cars'} ? 'active'" th:href="@{/cars}"><i class="bi bi-car-front"></i> Автомобили</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" th:classappend="${at == 'mechanics'} ? 'active'" th:href="@{/mechanics}"><i class="bi bi-person-gear"></i> Механици</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:classappend="${at == 'admin'} ? 'active'" th:href="@{/admin/users}"><i class="bi bi-people"></i> Служители</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><hr class="dropdown-divider"></li>
+                <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/swagger-ui.html}" target="_blank"><i class="bi bi-braces"></i> API документация</a></li>
+            </ul>
+        </li>
+    </ul>
 </nav>
 
 <div th:fragment="flash">
@@ -100,8 +85,36 @@
 
 <th:block th:fragment="scripts">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script th:src="@{/js/app.js(v=2)}"></script>
+    <script th:src="@{/js/app.js(v=3)}"></script>
 </th:block>
+
+<!-- 3D кола: контейнер + модулите, които я рисуват -->
+<div th:fragment="car(view)" class="car-stage" data-car th:data-model="@{|/models/${view.file}.glb|(v=1)}" th:data-zones="${view.codes()}"
+     th:data-labels="${view.labels()}" th:data-together="${view.together()}" th:data-fixed="${view.fixed}" role="img"
+     th:attr="aria-label=${view.zones.isEmpty() ? '3D модел на колата' : (view.fixed ? 'Ремонтирани части: ' : 'Проблемни части: ') + view.names()}">
+    <p class="car-wait">Зареждам 3D модела...</p>
+</div>
+<th:block th:fragment="carScripts">
+    <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+    <script type="module" th:src="@{/js/car-view.js(v=4)}"></script>
+</th:block>
+<div th:fragment="carTools" class="car-tools" role="group" aria-label="Управление на 3D модела">
+    <div class="segmented">
+        <button type="button" data-car-mode="line" aria-pressed="true"><i class="bi bi-pencil"></i> Чертеж</button>
+        <button type="button" data-car-mode="solid" aria-pressed="false"><i class="bi bi-brush"></i> Цветен</button>
+    </div>
+    <button type="button" class="tool" data-car-xray aria-pressed="false"><i class="bi bi-eye"></i> Прозрачен</button>
+    <label class="tool-slider"><span>Разглоби</span>
+        <input type="range" class="form-range" min="0" max="1" step="0.01" value="0" data-car-explode></label>
+    <div class="tool-group">
+        <button type="button" class="tool" data-car-turn="-0.6" aria-label="Завърти наляво"><i class="bi bi-arrow-counterclockwise"></i></button>
+        <button type="button" class="tool" data-car-turn="0.6" aria-label="Завърти надясно"><i class="bi bi-arrow-clockwise"></i></button>
+        <button type="button" class="tool" data-car-zoom="0.8" aria-label="Приближи"><i class="bi bi-plus-lg"></i></button>
+        <button type="button" class="tool" data-car-zoom="1.25" aria-label="Отдалечи"><i class="bi bi-dash-lg"></i></button>
+        <button type="button" class="tool" data-car-reset aria-label="Начален изглед"><i class="bi bi-house"></i></button>
+    </div>
+</div>
 
 </body>
 </html>

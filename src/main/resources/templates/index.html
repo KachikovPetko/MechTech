@@ -5,80 +5,99 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container py-4">
-    <div th:replace="~{fragments/layout :: flash}"></div>
-
-    <div class="page-header">
-        <h1>Здравей, <span th:text="${currentUser.fullName}">потребител</span>!</h1>
-        <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Нова поръчка</a>
-    </div>
-
-    <!-- пътят на поръчките през сервиза -->
-    <section class="plate-panel mb-3" aria-label="Поръчки по етап">
-        <a th:href="@{/orders(status='NEW')}" class="stage stage-new">
-            <span class="stage-value" th:text="${newOrders}">0</span> Неразпределени</a>
-        <a th:href="@{/orders(status='IN_PROGRESS')}" class="stage stage-work">
-            <span class="stage-value" th:text="${inProgress}">0</span> В работа</a>
-        <a th:href="@{/orders(status='WAITING_PARTS')}" class="stage stage-wait">
-            <span class="stage-value" th:text="${waitingParts}">0</span> Чакат части</a>
-        <a th:href="@{/orders(status='COMPLETED')}" class="stage stage-ready">
-            <span class="stage-value" th:text="${readyForPickup}">0</span> Готови за получаване</a>
-    </section>
-
-    <div class="row g-3 mb-3">
-        <div class="col-md-6">
-            <div class="signal" th:classappend="${overdue > 0} ? 'is-on'">
-                <i class="lamp"></i>
-                <span th:if="${overdue > 0}"><strong th:text="${overdue}">0</strong> <span th:text="${overdue == 1} ? 'просрочена поръчка' : 'просрочени поръчки'"></span></span>
-                <span th:unless="${overdue > 0}">Няма просрочени поръчки</span>
+<main class="container py-4 with-side">
+    <div class="side-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-header">
+            <div>
+                <h1>Здравей, <span th:text="${currentUser.fullName}">потребител</span></h1>
+                <p class="page-sub" th:text="${overdue > 0} ? (${overdue == 1 ? '1 поръчка е просрочена' : overdue + ' поръчки са просрочени'}) : 'Няма просрочени поръчки'"></p>
             </div>
+            <a th:href="@{/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Нова поръчка</a>
         </div>
-        <div class="col-md-6">
-            <a th:href="@{/parts(lowOnly=true)}" class="signal" th:classappend="${lowStock > 0} ? 'is-on'">
-                <i class="lamp"></i>
-                <span th:if="${lowStock > 0}"><strong th:text="${lowStock}">0</strong> <span th:text="${lowStock == 1} ? 'част' : 'части'"></span> с ниска наличност</span>
-                <span th:unless="${lowStock > 0}">Всички части са над минимума</span>
-                <i class="bi bi-chevron-right ms-auto"></i>
-            </a>
-        </div>
-    </div>
 
-    <div class="row g-3">
-        <div class="col-lg-7">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h2 class="card-title h5">Приходи за последните 30 дни</h2>
-                    <div class="revenue-total" th:text="${#numbers.formatDecimal(revenue30.total, 1, 2)} + ' €'"></div>
-                    <div class="split-bar" th:if="${revenue30.total > 0}" aria-hidden="true">
-                        <span class="split-labor" th:style="'flex-grow:' + ${revenue30.labor}"></span>
-                        <span class="split-parts" th:style="'flex-grow:' + ${revenue30.parts}"></span>
+        <!-- места по механици: заети, свободни и показаната поръчка -->
+        <section aria-labelledby="bays">
+            <div class="section-head"><h2 id="bays">Места в сервиза</h2><a th:href="@{/mechanics}">Всички механици</a></div>
+            <div class="bays" tabindex="0" role="region" aria-label="Места по механици">
+                <div class="bay-group" th:each="w : ${mechanics}" th:with="taken=${byMechanic[w.profile.id]}"
+                     th:classappend="${!w.profile.available} ? 'is-off'">
+                    <div class="bay-slots">
+                        <a th:each="o : ${taken}" th:href="@{/(order=${o.id})}" class="bay"
+                           th:classappend="${featured != null and o.id == featured.id} ? 'is-current' : (${o.overdue} ? 'is-late' : 'is-taken')"
+                           th:attr="aria-current=${featured != null and o.id == featured.id ? 'true' : null}"
+                           th:title="${o.car.make + ' ' + o.car.model + ' ' + o.car.licensePlate + ' - ' + o.status.label}" th:text="'#' + ${o.id}">#1</a>
+                        <span th:if="${w.activeOrders < w.profile.maxActiveOrders}"
+                              th:each="n : ${#numbers.sequence(w.activeOrders + 1, w.profile.maxActiveOrders)}" class="bay" title="Свободно място"><span class="visually-hidden">Свободно</span></span>
                     </div>
-                    <div class="split-legend">
-                        <span class="key-labor">Труд <strong th:text="${#numbers.formatDecimal(revenue30.labor, 1, 2)} + ' €'"></strong></span>
-                        <span class="key-parts">Части <strong th:text="${#numbers.formatDecimal(revenue30.parts, 1, 2)} + ' €'"></strong></span>
-                        <span class="text-muted">от <span th:text="${revenue30.orders}"></span> приключени поръчки</span>
-                    </div>
-                    <a th:href="@{/reports/revenue}" class="btn btn-sm btn-outline-primary mt-3">Към справката</a>
+                    <span class="bay-name" th:text="${w.profile.user.fullName} + (${w.profile.available} ? '' : ' (не е на линия)')">Иван Петров</span>
                 </div>
             </div>
-        </div>
-        <div class="col-lg-5">
-            <div class="card shadow-sm h-100">
-                <div class="list-group list-group-flush quick">
-                    <a th:href="@{/customers/new}" class="list-group-item list-group-item-action">
-                        <i class="bi bi-person-plus"></i> <span><strong>Нов клиент</strong><small>Клиент и автомобила му</small></span></a>
-                    <a th:href="@{/parts/deliveries/new}" class="list-group-item list-group-item-action">
-                        <i class="bi bi-box-arrow-in-down"></i> <span><strong>Приеми доставка</strong><small>Заприходи части от доставчик</small></span></a>
-                    <a th:href="@{/reports}" class="list-group-item list-group-item-action">
-                        <i class="bi bi-graph-up"></i> <span><strong>Справки</strong><small>Поръчки, коли, части и приходи</small></span></a>
-                    <a th:href="@{/admin/users}" class="list-group-item list-group-item-action" sec:authorize="hasRole('ADMIN')">
-                        <i class="bi bi-people"></i> <span><strong>Служители</strong><small>Рецепционисти и механици</small></span></a>
-                </div>
+            <p class="legend"><span class="key-free">Свободно</span><span class="key-taken">Заето</span><span class="key-late">Просрочено</span><span class="key-current">Показано долу</span></p>
+        </section>
+
+        <!-- колата, която най-много чака внимание (или избраната) -->
+        <section th:if="${featured != null}" class="featured" aria-labelledby="featuredCar">
+            <div class="section-head">
+                <div><h2 id="featuredCar" class="car-name" th:text="${featured.car.make} + ' ' + ${featured.car.model}">Ferrari 458 Italia</h2>
+                    <span th:replace="~{fragments/order :: plate(${featured.car.licensePlate})}"></span></div>
+                <a th:href="@{/orders/{id}/car(id=${featured.id})}"><i class="bi bi-arrows-fullscreen"></i> Разгледай в 3D</a>
             </div>
-        </div>
+            <div class="car-panel is-bare"><div th:replace="~{fragments/layout :: car(${view})}"></div></div>
+            <div class="trio" th:with="n=${featured.status.name()}, step=${n == 'NEW' ? 0 : (n == 'ASSIGNED' ? 1 : (n == 'COMPLETED' ? 3 : 2))}">
+                <a class="tile" th:href="@{/orders/{id}/car(id=${featured.id})}"><i class="bi bi-wrench-adjustable"></i>
+                    <span><strong th:text="${view.fixed} ? 'Ремонтирано' : 'Проблем'">Проблем</strong><small th:text="${view.zones.isEmpty()} ? 'Не е уточнен' : ${view.names()}">Спирачки</small></span></a>
+                <a class="tile" th:href="@{/orders/{id}(id=${featured.id})}"><i class="bi bi-calendar-event"></i>
+                    <span><strong>Срок</strong><small th:classappend="${featured.overdue} ? 'text-danger'"
+                          th:text="${#temporals.format(featured.dueDate, 'dd.MM, HH:mm')} + (${featured.overdue} ? ', просрочен' : '')">02.01</small></span></a>
+                <a class="tile is-active" th:href="@{/orders/{id}(id=${featured.id})}"><i class="bi bi-clipboard-check"></i>
+                    <span><strong th:text="'Поръчка #' + ${featured.id}">Поръчка</strong><small th:text="${featured.status.label}">В ремонт</small>
+                        <span class="steps" aria-hidden="true"><b th:each="k : ${#numbers.sequence(0, 3)}" th:classappend="${k <= step} ? 'on'"></b></span></span></a>
+            </div>
+        </section>
+        <section th:if="${featured == null}" class="empty-car">
+            <p>В момента няма коли в сервиза.</p>
+            <a th:href="@{/orders/new}" class="btn btn-primary">Приеми първата</a>
+        </section>
     </div>
+
+    <aside class="side">
+        <h2>Чакат действие</h2>
+        <ul class="todo">
+            <li><a th:href="@{/orders(status='NEW')}"><i class="bi bi-inbox"></i><span>Неразпределени</span><b th:text="${newOrders}">0</b></a></li>
+            <li><a th:href="@{/orders(status='WAITING_PARTS')}"><i class="bi bi-hourglass-split"></i><span>Чакат части</span><b th:text="${waitingParts}">0</b></a></li>
+            <li><a th:href="@{/orders(status='COMPLETED')}"><i class="bi bi-key"></i><span>Готови за получаване</span><b th:text="${readyForPickup}">0</b></a></li>
+            <li><a th:href="@{/parts(lowOnly=true)}"><i class="bi bi-box-seam"></i><span>Части с ниска наличност</span><b th:text="${lowStock}">0</b></a></li>
+        </ul>
+
+        <h2>График</h2>
+        <ol class="schedule">
+            <li th:each="o : ${openOrders}" th:if="${!o.status.final}">
+                <a th:href="@{/(order=${o.id})}" th:classappend="${featured != null and o.id == featured.id} ? 'is-active'"
+                   th:attr="aria-current=${featured != null and o.id == featured.id ? 'true' : null}">
+                    <strong th:text="${#strings.abbreviate(o.problemDescription, 60)}">Смяна на масло</strong>
+                    <small><span th:text="${#temporals.format(o.dueDate, 'dd.MM, HH:mm')}" th:classappend="${o.overdue} ? 'late'">02.01</span>
+                        <span th:text="${o.car.make} + ' ' + ${o.car.model}">Golf</span></small>
+                </a>
+            </li>
+        </ol>
+        <a class="side-more" th:href="@{/orders}">Всички поръчки</a>
+
+        <h2>Приходи за 30 дни</h2>
+        <div class="revenue-total" th:text="${#numbers.formatDecimal(revenue30.total, 1, 2)} + ' €'">0</div>
+        <div class="split-bar" th:if="${revenue30.total > 0}" aria-hidden="true">
+            <span class="split-labor" th:style="'flex-grow:' + ${revenue30.labor}"></span>
+            <span class="split-parts" th:style="'flex-grow:' + ${revenue30.parts}"></span>
+        </div>
+        <div class="split-legend">
+            <span class="key-labor">Труд <strong th:text="${#numbers.formatDecimal(revenue30.labor, 1, 2)} + ' €'"></strong></span>
+            <span class="key-parts">Части <strong th:text="${#numbers.formatDecimal(revenue30.parts, 1, 2)} + ' €'"></strong></span>
+        </div>
+        <a class="side-more" th:href="@{/reports/revenue}">Към справката</a>
+    </aside>
 </main>
 
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<th:block th:replace="~{fragments/layout :: carScripts}"></th:block>
 </body>
 </html>

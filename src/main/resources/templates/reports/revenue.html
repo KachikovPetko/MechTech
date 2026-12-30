@@ -91,14 +91,14 @@
     const parts = /*[[${chartParts}]]*/ [];
     if (labels.length && window.Chart) {
         Chart.defaults.font.family = "'Sofia Sans', sans-serif";
-        Chart.defaults.color = '#4a555f';
+        Chart.defaults.color = '#62648f';
         new Chart(document.getElementById('revenueChart'), {
             type: 'bar',
             data: {
                 labels: labels,
                 datasets: [
-                    {label: 'Труд', data: labor, backgroundColor: '#2b6a9b', maxBarThickness: 48},
-                    {label: 'Части', data: parts, backgroundColor: '#e59a17', maxBarThickness: 48}
+                    {label: 'Труд', data: labor, backgroundColor: '#3a34b5', maxBarThickness: 48},
+                    {label: 'Части', data: parts, backgroundColor: '#5cc4ec', maxBarThickness: 48}
                 ]
             },
             options: {responsive: true, scales: {x: {stacked: true}, y: {stacked: true, beginAtZero: true, ticks: {callback: v => v + ' €'}}}}

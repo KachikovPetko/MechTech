@@ -6,7 +6,7 @@ document.addEventListener('click', e => {
     else location.href = row.dataset.href;
 });
 
-// Докато сървърът обработва форма, лентата под менюто се движи и бутонът не може да се натисне втори път.
+// Докато сървърът обработва форма, горе се движи лента и бутонът не може да се натисне втори път.
 document.addEventListener('submit', e => {
     if (e.defaultPrevented) return;
     document.body.classList.add('is-busy');
@@ -20,4 +20,18 @@ window.addEventListener('pageshow', e => {
     if (!e.persisted) return;
     document.body.classList.remove('is-busy');
     document.querySelectorAll('button[type=submit]:disabled').forEach(b => { b.disabled = false; });
+});
+
+// Личният линк се показва с пълния адрес, за да може да се изпрати.
+document.querySelectorAll('[data-full-url]').forEach(f => { f.value = new URL(f.value, location.href).href; });
+
+// Бутон "Копирай" до поле за четене.
+document.addEventListener('click', async e => {
+    const button = e.target.closest('[data-copy]');
+    if (!button) return;
+    const field = document.querySelector(button.dataset.copy), text = button.querySelector('span');
+    field.select();
+    try { await navigator.clipboard.writeText(field.value); } catch { document.execCommand('copy'); }
+    text.textContent = 'Копирано';
+    setTimeout(() => { text.textContent = 'Копирай'; }, 1800);
 });
