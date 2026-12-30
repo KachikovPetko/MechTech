@@ -65,7 +65,7 @@ https://mechtech-chi.vercel.app
 |---|---|---|
 | Unit (JUnit 5 + Mockito) | `service`, `ai`, `model` | разпределяне по специализация/натоварване, права за статусите, сметката, склад, AI парсване и резервен режим |
 | Интеграционни (Testcontainers) | `integration` | целия процес поръчка → работа → приключване → известия → справки, просрочени поръчки, оптимистично заключване |
-| Функционални (MockMvc) | `functional` | вход, достъп по роли, формите, CSRF, REST API с Basic auth, грешки като JSON, Swagger |
+| Функционални (MockMvc) | `functional` | вход, достъп по роли, формите, CSRF, 3D изглед и линк за собственика, REST API с Basic auth, грешки като JSON, Swagger |
 
 Python тестовете са описани в [ai-service/README.md](ai-service/README.md). Проверка на цялата система в отделна среда
 (порт 19001, празна база, без Llama) - същата, която пуска GitHub Actions:
@@ -81,6 +81,17 @@ python e2e/check.py http://127.0.0.1:19001
 ```powershell
 docker compose -p mechtech-ci -f docker-compose.yml -f docker-compose.ci.yml --profile app down -v
 ```
+
+## 3D изглед на колата
+
+`/orders/{id}/car` показва 3D модел на колата с проблемните части в червено. Моделите са в `src/main/resources/static/models`
+и се генерират отново (нужен е Python с numpy) с:
+
+```powershell
+python tools/car-model/build_body.py
+```
+
+Собственикът вижда същото на `/track/{код}` без вход - линкът се копира от страницата на поръчката.
 
 ## REST API и документация
 
