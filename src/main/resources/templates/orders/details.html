@@ -50,8 +50,8 @@
                     <small th:if="${order.aiSuggestedAt}" class="text-muted"
                            th:text="'Генерирано на ' + ${#temporals.format(order.aiSuggestedAt, 'dd.MM.yyyy HH:mm')}"></small>
                     <p th:unless="${order.aiSuggestion}" class="text-muted mb-0">
-                        Асистентът анализира описанието на проблема и данните за колата с езиковия модел Llama
-                        и предлага вероятни причини, нужна специализация, очакван труд и части от склада.
+                        Обучен модел определя нужната специализация по описанието, а езиковият модел Llama
+                        предлага вероятни причини, очакван труд и части от склада.
                     </p>
                 </div>
             </div>

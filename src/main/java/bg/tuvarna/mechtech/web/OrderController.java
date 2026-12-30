@@ -173,7 +173,7 @@ public class OrderController {
         if (suggestion.fromLlm()) {
             redirect.addFlashAttribute("success", "AI предложението е готово (" + suggestion.modelName() + ")");
         } else {
-            redirect.addFlashAttribute("error", "Езиковият модел не е достъпен - показано е предложение по ключови думи");
+            redirect.addFlashAttribute("error", "Езиковият модел не е достъпен - показано е резервно предложение");
         }
         return "redirect:/orders/" + id;
     }

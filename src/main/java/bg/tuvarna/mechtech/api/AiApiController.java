@@ -31,6 +31,8 @@ public class AiApiController {
     @GetMapping("/status")
     public Map<String, Object> status() {
         var s = assistant.settings();
-        return Map.of("enabled", s.enabled(), "model", s.model(), "baseUrl", s.baseUrl());
+        var c = assistant.classifierSettings();
+        return Map.of("enabled", s.enabled(), "model", s.model(), "baseUrl", s.baseUrl(),
+                "classifierEnabled", c.enabled(), "classifierMinConfidence", c.minConfidence());
     }
 }

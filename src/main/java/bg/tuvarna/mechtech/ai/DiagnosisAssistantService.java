@@ -18,8 +18,10 @@ import java.util.List;
 
 /**
  * AI асистент за диагностика.
- * Първо пита езиковия модел; ако той не е достъпен (няма Ollama, няма ключ, timeout,
- * невалиден отговор) - минава на резервния режим по ключови думи, за да не спира работата.
+ * Обученият модел (ai-service) определя специализацията, а езиковият - причините, частите и съвета.
+ * Ако класификаторът не е сигурен, остава специализацията на езиковия модел. Ако езиковият модел
+ * не е достъпен (няма Ollama, няма ключ, timeout, невалиден отговор) - минава се на резервния режим,
+ * а ако и класификаторът го няма, специализацията е по ключови думи. Работата никога не спира.
  */
 @Service
 public class DiagnosisAssistantService {
@@ -29,6 +31,8 @@ public class DiagnosisAssistantService {
     private final AiProperties props;
     private final LlmDiagnosisProvider llmProvider;
     private final KeywordDiagnosisProvider fallbackProvider;
+    private final SpecializationClassifier classifier;
+    private final ClassifierProperties classifierProps;
     private final PartRepository partRepository;
     private final CarService carService;
     private final RepairOrderRepository orderRepository;
@@ -37,6 +41,8 @@ public class DiagnosisAssistantService {
     public DiagnosisAssistantService(AiProperties props,
                                      LlmDiagnosisProvider llmProvider,
                                      KeywordDiagnosisProvider fallbackProvider,
+                                     SpecializationClassifier classifier,
+                                     ClassifierProperties classifierProps,
                                      PartRepository partRepository,
                                      CarService carService,
                                      RepairOrderRepository orderRepository,
@@ -44,6 +50,8 @@ public class DiagnosisAssistantService {
         this.props = props;
         this.llmProvider = llmProvider;
         this.fallbackProvider = fallbackProvider;
+        this.classifier = classifier;
+        this.classifierProps = classifierProps;
         this.partRepository = partRepository;
         this.carService = carService;
         this.orderRepository = orderRepository;
@@ -82,24 +90,40 @@ public class DiagnosisAssistantService {
             throw new IllegalArgumentException("Липсва описание на проблема");
         }
         List<Part> catalog = partRepository.findAllByOrderByNameAsc();
+        SpecializationPrediction prediction = classifier.classify(request.problemDescription());
         DiagnosisSuggestion result;
         if (props.enabled()) {
             try {
                 result = llmProvider.suggest(request, catalog);
+                if (prediction.available() && prediction.confidence() >= classifierProps.minConfidence()) {
+                    result = result.withPrediction(prediction);
+                }
             } catch (Exception ex) {
                 log.warn("AI моделът не отговори ({}), минавам на резервния режим: {}",
                         props.model(), ex.getMessage());
-                result = fallbackProvider.suggest(request, catalog);
+                result = fallback(request, catalog, prediction);
             }
         } else {
-            result = fallbackProvider.suggest(request, catalog);
+            result = fallback(request, catalog, prediction);
         }
         eventLog.log("AI_SUGGESTION", result.source() + "/" + result.modelName() + " -> " + result.specialization()
+                + " (" + result.specializationSource()
+                + (result.classifierVersion() == null ? "" : " " + result.classifierVersion()) + ")"
                 + ", " + result.priority() + ", " + result.durationMs() + " ms");
         return result;
     }
 
+    private DiagnosisSuggestion fallback(DiagnosisRequest request, List<Part> catalog, SpecializationPrediction prediction) {
+        return prediction.available()
+                ? fallbackProvider.suggest(request, catalog, prediction)
+                : fallbackProvider.suggest(request, catalog);
+    }
+
     public AiProperties settings() {
         return props;
+    }
+
+    public ClassifierProperties classifierSettings() {
+        return classifierProps;
     }
 }

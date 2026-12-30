@@ -207,6 +207,20 @@ class WebAndApiFunctionalTest extends AbstractIntegrationTest {
         }
 
         @Test
+        void metricsAreOnlyForAdmin() throws Exception {
+            mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+            mvc.perform(get("/actuator/metrics").with(httpBasic("maria", "secret1"))).andExpect(status().isForbidden());
+            mvc.perform(get("/actuator/metrics").with(httpBasic("admin", "admin123"))).andExpect(status().isOk());
+        }
+
+        @Test
+        void everyResponseHasRequestId() throws Exception {
+            mvc.perform(get("/login").header("X-Request-Id", "abc-1")).andExpect(header().string("X-Request-Id", "abc-1"));
+            mvc.perform(get("/login").header("X-Request-Id", "лош номер"))
+                    .andExpect(header().string("X-Request-Id", org.hamcrest.Matchers.matchesPattern("[0-9a-f-]{36}")));
+        }
+
+        @Test
         void apiDocumentationIsPublic() throws Exception {
             mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                     .andExpect(content().string(containsString("MechTech")));

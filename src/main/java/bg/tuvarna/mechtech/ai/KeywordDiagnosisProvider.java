@@ -63,9 +63,22 @@ public class KeywordDiagnosisProvider implements DiagnosisProvider {
 
     @Override
     public DiagnosisSuggestion suggest(DiagnosisRequest request, List<Part> catalog) {
-        long start = System.currentTimeMillis();
-        String text = request.problemDescription() == null ? "" : request.problemDescription().toLowerCase(Locale.ROOT);
+        return build(request, catalog, bestRule(textOf(request)));
+    }
 
+    /** Когато специализацията вече е известна от обучения модел - причините и частите са за нея. */
+    public DiagnosisSuggestion suggest(DiagnosisRequest request, List<Part> catalog, SpecializationPrediction prediction) {
+        Rule rule = RULES.stream()
+                .filter(r -> r.specialization() == prediction.specialization())
+                .findFirst().orElse(null);
+        return build(request, catalog, rule).withPrediction(prediction);
+    }
+
+    private static String textOf(DiagnosisRequest request) {
+        return request.problemDescription() == null ? "" : request.problemDescription().toLowerCase(Locale.ROOT);
+    }
+
+    private static Rule bestRule(String text) {
         Rule best = null;
         int bestScore = 0;
         for (Rule rule : RULES) {
@@ -75,7 +88,12 @@ public class KeywordDiagnosisProvider implements DiagnosisProvider {
                 best = rule;
             }
         }
+        return best;
+    }
 
+    private DiagnosisSuggestion build(DiagnosisRequest request, List<Part> catalog, Rule best) {
+        long start = System.currentTimeMillis();
+        String text = textOf(request);
         List<String> causes;
         Specialization specialization;
         List<String> parts;

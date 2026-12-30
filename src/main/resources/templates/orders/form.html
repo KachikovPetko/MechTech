@@ -40,7 +40,7 @@
                               placeholder="Какво казва клиентът - звуци, светнали лампи, кога се проявява..."></textarea>
                     <div class="invalid-feedback" th:errors="*{problemDescription}"></div>
                     <button type="button" id="aiButton" class="btn btn-sm mt-2 text-white" style="background:#6f42c1">
-                        <i class="bi bi-stars"></i> AI предложение (Llama)
+                        <i class="bi bi-stars"></i> AI предложение
                     </button>
                     <span id="aiSpinner" class="spinner-border spinner-border-sm text-secondary ms-2 d-none"></span>
                 </div>
@@ -127,13 +127,18 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const s = await res.json();
             document.getElementById('aiCauses').innerHTML = s.causes.map(c => '<li>' + esc(c) + '</li>').join('');
-            document.getElementById('aiMeta').innerHTML = 'Очакван труд: <b>' + esc(s.estimatedHours ?? '?') + ' ч</b>';
+            const specialization = document.getElementById('requiredSpecialization');
+            specialization.value = s.specialization;
+            const origin = s.specializationSource === 'classifier'
+                ? 'обучен модел ' + s.classifierVersion + ', увереност ' + Math.round(s.confidence * 100) + '%'
+                : (s.specializationSource === 'llm' ? 'от езиковия модел' : 'по ключови думи');
+            document.getElementById('aiMeta').innerHTML = 'Специализация: <b>' + esc(specialization.selectedOptions[0]?.text)
+                + '</b> <span class="text-muted">(' + esc(origin) + ')</span><br>Очакван труд: <b>' + esc(s.estimatedHours ?? '?') + ' ч</b>';
             document.getElementById('aiParts').innerHTML = s.parts.length
                 ? 'Части: ' + s.parts.map(p => esc(p.name) + (p.partId ? ' <span class="badge bg-light text-dark">' + esc(p.partNumber) + ', налични ' + p.inStock + '</span>' : ' <span class="badge bg-warning text-dark">няма в склада</span>')).join(', ')
                 : '';
             document.getElementById('aiAdvice').textContent = s.advice || '';
             document.getElementById('aiSource').textContent = (s.source === 'llm' ? s.modelName : 'резервен режим') + ', ' + s.durationMs + ' ms';
-            document.getElementById('requiredSpecialization').value = s.specialization;
             document.getElementById('priority').value = s.priority;
             document.getElementById('aiResult').classList.remove('d-none');
         } catch (e) {

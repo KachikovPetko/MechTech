@@ -25,7 +25,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics   # всичко без health е само за администратор
 
 app:
   admin:
@@ -44,6 +44,12 @@ app:
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:llama3.1:8b}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:60}
+    # обучен модел за специализацията - Python услугата от папка ai-service
+    classifier:
+      enabled: ${AI_CLASSIFIER_ENABLED:true}
+      base-url: ${AI_CLASSIFIER_URL:http://localhost:8000}
+      timeout-ms: ${AI_CLASSIFIER_TIMEOUT_MS:1500}
+      min-confidence: 0.5
 
 springdoc:
   swagger-ui:
